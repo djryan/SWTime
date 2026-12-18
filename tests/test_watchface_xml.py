@@ -6,10 +6,21 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 import struct
+import sys
 import unittest
 import xml.etree.ElementTree as ET
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from tests.wff_test_utils import (
+    eval_wff_expr,
+    render_template,
+    resolve_element_attrs,
+    select_condition_children,
+)
+
 WATCHFACE_XML = REPO_ROOT / "app" / "src" / "main" / "res" / "raw" / "watchface.xml"
 DRAWABLE_DIR = REPO_ROOT / "app" / "src" / "main" / "res" / "drawable"
 
@@ -20,179 +31,6 @@ def png_dimensions(path: Path) -> tuple[int, int]:
     if header[:8] != b"\x89PNG\r\n\x1a\n":
         raise ValueError(f"Not a valid PNG: {path}")
     return struct.unpack(">II", header[16:24])
-
-
-# =============================================================================
-# WFF v2 EXPRESSION PARSER & EVALUATOR (STDLIB RECURSIVE-DESCENT)
-# =============================================================================
-_TOKEN_RE = re.compile(
-    r"\s*(?:"
-    r"(?P<SOURCE>\[[A-Z0-9_.]+\])"
-    r"|(?P<NUMBER>\d+(?:\.\d+)?)"
-    r"|(?P<OP>==|!=|<=|>=|&&|\|\||[+\-*/%<>?:()!])"
-    r"|(?P<IDENT>[A-Za-z_][A-Za-z0-9_]*)"
-    r")"
-)
-
-
-class _WffExprParser:
-    """Strict recursive-descent evaluator for Watch Face Format expressions."""
-
-    def __init__(self, expr: str, env: dict[str, object]) -> None:
-        self.expr = expr
-        self.env = env
-        self.tokens: list[tuple[str, str]] = []
-        pos = 0
-        while pos < len(expr):
-            if expr[pos].isspace():
-                pos += 1
-                continue
-            m = _TOKEN_RE.match(expr, pos)
-            if not m:
-                raise SyntaxError(f"Unexpected token at {pos} in WFF expression: {expr!r}")
-            kind = m.lastgroup
-            assert kind is not None
-            self.tokens.append((kind, m.group(kind)))
-            pos = m.end()
-        self.idx = 0
-
-    def _peek(self) -> tuple[str, str] | None:
-        return self.tokens[self.idx] if self.idx < len(self.tokens) else None
-
-    def _consume(self, expected_val: str | None = None) -> tuple[str, str]:
-        tok = self._peek()
-        if tok is None:
-            raise SyntaxError(f"Unexpected end of expression: {self.expr!r}")
-        if expected_val is not None and tok[1] != expected_val:
-            raise SyntaxError(
-                f"Expected {expected_val!r}, got {tok[1]!r} in {self.expr!r}"
-            )
-        self.idx += 1
-        return tok
-
-    def parse(self) -> object:
-        val = self._parse_ternary()
-        if self._peek() is not None:
-            raise SyntaxError(
-                f"Trailing token {self._peek()!r} in WFF expression: {self.expr!r}"
-            )
-        return val
-
-    def _parse_ternary(self) -> object:
-        cond = self._parse_or()
-        if self._peek() == ("OP", "?"):
-            self._consume("?")
-            true_val = self._parse_ternary()
-            self._consume(":")
-            false_val = self._parse_ternary()
-            return true_val if bool(cond) else false_val
-        return cond
-
-    def _parse_or(self) -> object:
-        left = self._parse_and()
-        while self._peek() == ("OP", "||"):
-            self._consume("||")
-            right = self._parse_and()
-            left = bool(left) or bool(right)
-        return left
-
-    def _parse_and(self) -> object:
-        left = self._parse_equality()
-        while self._peek() == ("OP", "&&"):
-            self._consume("&&")
-            right = self._parse_equality()
-            left = bool(left) and bool(right)
-        return left
-
-    def _parse_equality(self) -> object:
-        left = self._parse_comparison()
-        while self._peek() in (("OP", "=="), ("OP", "!=")):
-            _, op = self._consume()
-            right = self._parse_comparison()
-            left = (left == right) if op == "==" else (left != right)
-        return left
-
-    def _parse_comparison(self) -> object:
-        left = self._parse_additive()
-        while self._peek() in (("OP", "<"), ("OP", "<="), ("OP", ">"), ("OP", ">=")):
-            _, op = self._consume()
-            right = self._parse_additive()
-            if op == "<":
-                left = left < right
-            elif op == "<=":
-                left = left <= right
-            elif op == ">":
-                left = left > right
-            else:
-                left = left >= right
-        return left
-
-    def _parse_additive(self) -> object:
-        left = self._parse_multiplicative()
-        while self._peek() in (("OP", "+"), ("OP", "-")):
-            _, op = self._consume()
-            right = self._parse_multiplicative()
-            left = (left + right) if op == "+" else (left - right)
-        return left
-
-    def _parse_multiplicative(self) -> object:
-        left = self._parse_unary()
-        while self._peek() in (("OP", "*"), ("OP", "/"), ("OP", "%")):
-            _, op = self._consume()
-            right = self._parse_unary()
-            if op == "*":
-                left = left * right
-            elif op == "/":
-                left = left / right
-            else:
-                left = left % right
-        return left
-
-    def _parse_unary(self) -> object:
-        tok = self._peek()
-        if tok == ("OP", "-"):
-            self._consume("-")
-            return -self._parse_unary()
-        if tok == ("OP", "+"):
-            self._consume("+")
-            return +self._parse_unary()
-        if tok == ("OP", "!"):
-            self._consume("!")
-            return not bool(self._parse_unary())
-        return self._parse_primary()
-
-    def _parse_primary(self) -> object:
-        tok = self._peek()
-        if tok is None:
-            raise SyntaxError(f"Unexpected end of expression: {self.expr!r}")
-        kind, val = tok
-        if kind == "OP" and val == "(":
-            self._consume("(")
-            inner = self._parse_ternary()
-            self._consume(")")
-            return inner
-        if kind == "NUMBER":
-            self._consume()
-            return float(val) if "." in val else int(val)
-        if kind == "SOURCE":
-            self._consume()
-            key = val[1:-1]
-            if key not in self.env:
-                raise KeyError(f"Unknown WFF data source [{key}] in {self.expr!r}")
-            return self.env[key]
-        if kind == "IDENT":
-            self._consume()
-            if val == "true":
-                return True
-            if val == "false":
-                return False
-            raise SyntaxError(f"Unexpected identifier {val!r} in {self.expr!r}")
-        raise SyntaxError(f"Unexpected token {tok!r} in {self.expr!r}")
-
-
-def eval_wff_expr(expr: str, env: dict[str, object]) -> object:
-    """Evaluate a WFF v2 expression string against a data-source dictionary."""
-    return _WffExprParser(expr.strip(), env).parse()
 
 
 @dataclass(frozen=True)
@@ -284,44 +122,6 @@ class EvaluatedScene:
     draw_order: list[str]
 
 
-def _resolve_attrs(
-    el: ET.Element, env: dict[str, object], ambient: bool
-) -> tuple[dict[str, object], bool]:
-    """Compute effective attributes after applying <Transform> and <Variant>."""
-    attrs: dict[str, object] = dict(el.attrib)
-    uses_second = False
-    for child in el:
-        if child.tag == "Transform":
-            target = child.attrib["target"]
-            val_expr = child.attrib["value"]
-            if "[SECOND]" in val_expr or "[SECOND_" in val_expr:
-                uses_second = True
-            attrs[target] = eval_wff_expr(val_expr, env)
-        elif child.tag == "Variant":
-            if ambient and child.attrib.get("mode") == "AMBIENT":
-                target = child.attrib["target"]
-                val_str = child.attrib["value"]
-                attrs[target] = eval_wff_expr(val_str, env)
-    return attrs, uses_second
-
-
-def _render_template(template_el: ET.Element, env: dict[str, object]) -> tuple[str, bool]:
-    """Format a WFF <Template> element using its <Parameter> children."""
-    fmt = template_el.text or ""
-    params: list[object] = []
-    uses_second = False
-    for child in template_el:
-        if child.tag == "Parameter":
-            expr = child.attrib["expression"]
-            if "[SECOND]" in expr or "[SECOND_" in expr:
-                uses_second = True
-            params.append(eval_wff_expr(expr, env))
-            if child.tail:
-                fmt += child.tail
-    formatted = fmt % tuple(params) if params else fmt
-    return formatted, uses_second
-
-
 def evaluate_scene(root: ET.Element, state: WatchTimeState) -> EvaluatedScene:
     """Walk <Scene> in document painter's order and evaluate all active nodes."""
     env = state.to_env()
@@ -338,28 +138,11 @@ def evaluate_scene(root: ET.Element, state: WatchTimeState) -> EvaluatedScene:
         inherited_second: bool,
     ) -> None:
         if node.tag == "Condition":
-            expr_map: dict[str, str] = {}
-            exprs_el = node.find("Expressions")
-            if exprs_el is not None:
-                for expr_el in exprs_el.findall("Expression"):
-                    expr_map[expr_el.attrib["name"]] = (expr_el.text or "").strip()
-            matched = False
-            for child in node:
-                if child.tag == "Compare":
-                    expr_text = expr_map[child.attrib["expression"]]
-                    if bool(eval_wff_expr(expr_text, env)):
-                        for sub in child:
-                            walk(sub, ox, oy, parent_alpha, parent_angle, inherited_second)
-                        matched = True
-                        break
-            if not matched:
-                default_el = node.find("Default")
-                if default_el is not None:
-                    for sub in default_el:
-                        walk(sub, ox, oy, parent_alpha, parent_angle, inherited_second)
+            for sub in select_condition_children(node, env):
+                walk(sub, ox, oy, parent_alpha, parent_angle, inherited_second)
             return
 
-        attrs, own_second = _resolve_attrs(node, env, state.ambient)
+        attrs, own_second = resolve_element_attrs(node, env, state.ambient)
         uses_second = inherited_second or own_second
         own_alpha = float(attrs.get("alpha", 255))
         eff_alpha = parent_alpha * (own_alpha / 255.0)
@@ -399,7 +182,7 @@ def evaluate_scene(root: ET.Element, state: WatchTimeState) -> EvaluatedScene:
             part_name = str(attrs.get("name", "PartDraw"))
             for child in node:
                 if child.tag == "Arc":
-                    a_attrs, a_sec = _resolve_attrs(child, env, state.ambient)
+                    a_attrs, a_sec = resolve_element_attrs(child, env, state.ambient)
                     stroke = child.find("Stroke")
                     assert stroke is not None
                     result.arcs.append(
@@ -420,7 +203,7 @@ def evaluate_scene(root: ET.Element, state: WatchTimeState) -> EvaluatedScene:
                     )
                     result.draw_order.append(f"arc:{part_name}")
                 elif child.tag == "Line":
-                    l_attrs, l_sec = _resolve_attrs(child, env, state.ambient)
+                    l_attrs, l_sec = resolve_element_attrs(child, env, state.ambient)
                     stroke = child.find("Stroke")
                     assert stroke is not None
                     result.lines.append(
@@ -447,7 +230,7 @@ def evaluate_scene(root: ET.Element, state: WatchTimeState) -> EvaluatedScene:
             assert bf_el is not None
             tmpl_el = bf_el.find("Template")
             assert tmpl_el is not None
-            rendered_text, t_sec = _render_template(tmpl_el, env)
+            rendered_text, t_sec = render_template(tmpl_el, env)
             result.texts.append(
                 RenderedText(
                     name=part_name,
@@ -860,6 +643,22 @@ class TestOrbitalCycleAndAodLayers(unittest.TestCase):
         beam = next(i for i in s59.images if i.resource == "clearance_beam_active")
         self.assertEqual((beam.dial_x, beam.dial_y, beam.width, beam.height), (140.0, 210.0, 220, 80))
 
+    def test_layers_3_and_4_angle_transforms_omit_dead_branches(self) -> None:
+        l3 = self.root.find(".//Group[@name='layer_3_firing_wedge']")
+        l4 = self.root.find(".//Group[@name='layer_4_tangent_sightline']")
+        self.assertIsNotNone(l3)
+        self.assertIsNotNone(l4)
+        assert l3 is not None and l4 is not None
+
+        l3_angle = next(
+            c.attrib["value"] for c in l3 if c.tag == "Transform" and c.attrib.get("target") == "angle"
+        )
+        l4_angle = next(
+            c.attrib["value"] for c in l4 if c.tag == "Transform" and c.attrib.get("target") == "angle"
+        )
+        self.assertEqual(l3_angle, "-([MINUTE] - 5) * 1.0007")
+        self.assertEqual(l4_angle, "20 - [MINUTE] * 4")
+
 
 class TestTypographyPrimaryClockAndCountdown(unittest.TestCase):
     """Slice 3: Layer 7 Primary Clock (12h/24h) and Countdown Readout (Active/AOD)."""
@@ -988,6 +787,18 @@ class TestTypographyPrimaryClockAndCountdown(unittest.TestCase):
                 self.assertFalse(cd.uses_second, "AOD Countdown Readout must not depend on [SECOND]")
                 for ch in cd.text:
                     self.assertIn(ch, self.font_chars[cd.family])
+
+    def test_countdown_templates_use_integer_round_parameters(self) -> None:
+        active_pt = self.root.find(".//PartText[@name='countdown_readout_active']")
+        aod_pt = self.root.find(".//PartText[@name='countdown_readout_aod']")
+        self.assertIsNotNone(active_pt)
+        self.assertIsNotNone(aod_pt)
+        assert active_pt is not None and aod_pt is not None
+
+        active_params = [p.attrib["expression"] for p in active_pt.findall(".//Parameter")]
+        aod_params = [p.attrib["expression"] for p in aod_pt.findall(".//Parameter")]
+        self.assertEqual(active_params, ["round(59 - [MINUTE])", "round(59 - [SECOND])"])
+        self.assertEqual(aod_params, ["round(59 - [MINUTE])"])
 
 
 if __name__ == "__main__":

@@ -14,7 +14,11 @@
 
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+# shellcheck source=scripts/_common.sh
+source "${SCRIPT_DIR}/_common.sh"
+
 WATCHFACE_XML="${REPO_ROOT}/app/src/main/res/raw/watchface.xml"
 WFF_VALIDATOR_JAR="${WFF_VALIDATOR_JAR:-${REPO_ROOT}/tools/wff-validator.jar}"
 MEMORY_FOOTPRINT_JAR="${MEMORY_FOOTPRINT_JAR:-${REPO_ROOT}/tools/memory-footprint.jar}"
@@ -45,31 +49,12 @@ if [[ ! -f "${MEMORY_FOOTPRINT_JAR}" ]]; then
     exit 1
 fi
 
-if [[ -n "${GRADLE_CMD:-}" ]]; then
-    if ! command -v "${GRADLE_CMD}" >/dev/null 2>&1 && [[ ! -x "${GRADLE_CMD}" ]]; then
-        echo "Error: GRADLE_CMD '${GRADLE_CMD}' is not executable or on PATH." >&2
-        exit 1
-    fi
-elif [[ -x "${REPO_ROOT}/gradlew" ]]; then
-    GRADLE_CMD="${REPO_ROOT}/gradlew"
-elif command -v gradle >/dev/null 2>&1; then
-    GRADLE_CMD="gradle"
-else
-    echo "Error: Neither '${REPO_ROOT}/gradlew' nor 'gradle' on PATH was found." >&2
-    echo "Install Gradle, generate the Gradle wrapper, or set GRADLE_CMD." >&2
-    exit 1
-fi
+resolve_gradle_cmd "${REPO_ROOT}"
 
 echo "==> Running WFF v2 XSD validation on ${WATCHFACE_XML}"
 "${JAVA_BIN}" -jar "${WFF_VALIDATOR_JAR}" 2 "${WATCHFACE_XML}"
 
-echo "==> Building debug APK via ${GRADLE_CMD} assembleDebug"
-(cd "${REPO_ROOT}" && "${GRADLE_CMD}" assembleDebug)
-
-if [[ ! -f "${APK_PATH}" ]]; then
-    echo "Error: Expected debug APK not found at '${APK_PATH}' after assembleDebug." >&2
-    exit 1
-fi
+build_debug_apk "${REPO_ROOT}" "${APK_PATH}"
 
 echo "==> Evaluating Wear OS memory footprint (ambient <= ${AMBIENT_LIMIT_MB} MB, active <= ${ACTIVE_LIMIT_MB} MB)"
 "${JAVA_BIN}" -jar "${MEMORY_FOOTPRINT_JAR}" \

@@ -41,9 +41,11 @@ SWTime/
 ├── tools/
 │   └── generate_assets.py                   # Zero-dependency Python 3.12 4× supersampled PNG & BitmapFont generator
 ├── scripts/
+│   ├── _common.sh                           # Shared Gradle discovery & debug APK build helpers
 │   ├── validate.sh                          # Official WFF v2 XSD validator + Gradle debug build + memory-footprint check
 │   └── sideload.sh                          # Build, ADB install, and activate on Pixel Watch 3
 ├── tests/
+│   ├── wff_test_utils.py                    # Shared WFF v2 expression parser & XML attribute/template evaluator
 │   ├── test_scaffold.py                     # Gradle scaffold, manifest, strings, and shell script verification
 │   ├── test_assets.py                       # Variant A geometry, PNG pixel accuracy, mask bounds, and RAM caps
 │   ├── test_watchface_xml.py                # Layers 1–7 WFF v2 evaluator (orbital math, 12h/24h clock, countdown, AOD)
@@ -61,9 +63,9 @@ SWTime/
 6. **Layer 6 — Celestial Bodies:** Cropped Yavin Prime (`104×104`), Yavin 4 (`44×44`), and counter-clockwise orbiting Death Star (`24×24`).
 7. **Layer 7 — Upper-Hemisphere Typography:** 4 custom `<BitmapFont>` sets (`overbridge_42_active/aod`, `overbridge_17_active/aod`) for the **Primary Clock** and **Countdown Readout**.
 8. **Layer 8 — 3 Telemetry Slots (`<ComplicationSlot>`, top of hit-test stack):**
-   - `slotId="1"` (**Top Bezel Arc**): `<BoundingArc>` (`r = 181`, `-52°..+52°`), default `DATE`, supports **At a Glance** `LONG_TEXT`, `SHORT_TEXT`, `MONOCHROMATIC_IMAGE`, `EMPTY`.
+   - `slotId="1"` (**Top Bezel Arc**): `<BoundingArc>` (`r = 181`, `-52°..+52°`), default `DATE`, supports **At a Glance** `LONG_TEXT` (uses integer `size="17"` per WFF v2 XSD integer font-size constraints), `SHORT_TEXT`, `MONOCHROMATIC_IMAGE`, `EMPTY`.
    - `slotId="2"` (**Upper-Left Flank**, `72×50`): `<BoundingBox>`, default `WATCH_BATTERY` (`RANGED_VALUE`) with amber tactical bar.
-   - `slotId="3"` (**Upper-Right Flank**, `72×50`): `<BoundingBox>`, default `STEP_COUNT` (`SHORT_TEXT` / `GOAL_PROGRESS`) with emerald tactical bar.
+   - `slotId="3"` (**Upper-Right Flank**, `72×50`): `<BoundingBox>`, default `STEP_COUNT` (`GOAL_PROGRESS`) with emerald tactical bar.
    - Setting any slot to `EMPTY` hides all brackets, bars, inner arcs, and icons completely; `AMBIENT` collapses all populated slots to dimmed text only.
 
 ---
@@ -97,6 +99,8 @@ Download `wff-validator.jar` and `memory-footprint.jar` from [`github.com/google
 ```
 
 This runs WFF v2 XSD validation against `app/src/main/res/raw/watchface.xml`, builds `app-debug.apk` via Gradle (`./gradlew assembleDebug`), and enforces Wear OS memory limits (`≤ 10 MB` ambient / `≤ 100 MB` active).
+
+> **Gradle Wrapper:** `./gradlew` is not committed by default—generate it on first Android Studio project sync or by running `gradle wrapper` (the helper scripts also fall back to `gradle` on `PATH` or a custom `GRADLE_CMD`).
 
 ---
 
