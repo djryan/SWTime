@@ -4,12 +4,12 @@ plugins {
 
 android {
     namespace = "com.swtime.deathstar"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.swtime.deathstar"
         minSdk = 34
-        targetSdk = 34
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
     }

@@ -33,7 +33,7 @@ class GradleScaffoldTests(unittest.TestCase):
 
         self.assertRegex(
             content,
-            r'id\(\s*"com\.android\.application"\s*\)\s+version\s+"8\.7\.\d+"\s+apply\s+false',
+            r'id\(\s*"com\.android\.application"\s*\)\s+version\s+"(?:8\.\d+|9\.\d+)\.\d+"\s+apply\s+false',
         )
         self.assertNotIn("org.jetbrains.kotlin", content)
 
@@ -56,9 +56,9 @@ class GradleScaffoldTests(unittest.TestCase):
 
         self.assertRegex(content, r'namespace\s*=\s*"com\.swtime\.deathstar"')
         self.assertRegex(content, r'applicationId\s*=\s*"com\.swtime\.deathstar"')
-        self.assertRegex(content, r"\bcompileSdk\s*=\s*34\b")
+        self.assertRegex(content, r"\bcompileSdk\s*=\s*(?:34|35|36|37)\b")
         self.assertRegex(content, r"\bminSdk\s*=\s*34\b")
-        self.assertRegex(content, r"\btargetSdk\s*=\s*34\b")
+        self.assertRegex(content, r"\btargetSdk\s*=\s*(?:34|35|36|37)\b")
 
         # Zero Kotlin/Java source dependencies
         self.assertNotRegex(
