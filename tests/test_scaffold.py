@@ -188,6 +188,22 @@ class HelperScriptsTests(unittest.TestCase):
     def test_scripts_exist_are_executable_use_lf_and_pass_bash_syntax_check(
         self,
     ) -> None:
+        common_path = REPO_ROOT / "scripts" / "_common.sh"
+        self.assertTrue(common_path.is_file(), "scripts/_common.sh must exist")
+        common_raw = common_path.read_bytes()
+        self.assertNotIn(b"\r", common_raw, "scripts/_common.sh must use LF line endings")
+        common_check = subprocess.run(
+            ["bash", "-n", str(common_path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(
+            common_check.returncode,
+            0,
+            f"bash -n failed for scripts/_common.sh: {common_check.stderr}",
+        )
+
         for script_name in ("validate.sh", "sideload.sh"):
             script_path = REPO_ROOT / "scripts" / script_name
             self.assertTrue(script_path.is_file(), f"scripts/{script_name} must exist")
@@ -388,6 +404,87 @@ class HelperScriptsTests(unittest.TestCase):
                         "--es watchFaceId com.swtime.deathstar"
                     ),
                 ],
+            )
+
+    def test_scripts_resolve_relative_gradle_cmd_from_external_working_directory(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            log_file = tmp_dir / "calls.log"
+            validator_jar = tmp_dir / "wff-validator.jar"
+            footprint_jar = tmp_dir / "memory-footprint.jar"
+            apk_path = tmp_dir / "app-debug.apk"
+            validator_jar.write_bytes(b"stub")
+            footprint_jar.write_bytes(b"stub")
+
+            fake_java = tmp_dir / "my-java"
+            _write_executable(
+                fake_java,
+                f"#!/usr/bin/env bash\necho \"JAVA $*\" >> \"{log_file}\"\n",
+            )
+            fake_gradle = tmp_dir / "my-gradle"
+            _write_executable(
+                fake_gradle,
+                (
+                    "#!/usr/bin/env bash\n"
+                    f"echo \"GRADLE $(pwd) $*\" >> \"{log_file}\"\n"
+                    f"touch \"{apk_path}\"\n"
+                ),
+            )
+            fake_adb = tmp_dir / "my-adb"
+            _write_executable(
+                fake_adb,
+                f"#!/usr/bin/env bash\necho \"ADB $*\" >> \"{log_file}\"\n",
+            )
+
+            validate_env = {
+                "PATH": "/usr/bin:/bin",
+                "JAVA_BIN": "./my-java",
+                "GRADLE_CMD": "./my-gradle",
+                "WFF_VALIDATOR_JAR": "./wff-validator.jar",
+                "MEMORY_FOOTPRINT_JAR": "./memory-footprint.jar",
+                "APK_PATH": str(apk_path),
+            }
+            val_res = subprocess.run(
+                [str(REPO_ROOT / "scripts" / "validate.sh")],
+                cwd=str(tmp_dir),
+                capture_output=True,
+                text=True,
+                env=validate_env,
+                check=False,
+            )
+            self.assertEqual(
+                val_res.returncode,
+                0,
+                f"validate.sh failed with relative GRADLE_CMD: {val_res.stderr}",
+            )
+
+            sideload_env = {
+                "PATH": "/usr/bin:/bin",
+                "GRADLE_CMD": "./my-gradle",
+                "ADB_BIN": "./my-adb",
+                "APK_PATH": str(apk_path),
+            }
+            side_res = subprocess.run(
+                [str(REPO_ROOT / "scripts" / "sideload.sh")],
+                cwd=str(tmp_dir),
+                capture_output=True,
+                text=True,
+                env=sideload_env,
+                check=False,
+            )
+            self.assertEqual(
+                side_res.returncode,
+                0,
+                f"sideload.sh failed with relative GRADLE_CMD: {side_res.stderr}",
+            )
+
+            calls = log_file.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(
+                calls.count(f"GRADLE {REPO_ROOT} assembleDebug"),
+                2,
+                f"Expected both scripts to run relative GRADLE_CMD inside REPO_ROOT; got {calls}",
             )
 
 

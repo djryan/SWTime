@@ -15,7 +15,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 from pathlib import Path
-import re
 import sys
 import unittest
 import xml.etree.ElementTree as ET
@@ -23,212 +22,16 @@ import xml.etree.ElementTree as ET
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+
+from tests.wff_test_utils import (
+    render_template,
+    resolve_element_attrs,
+    select_condition_children,
+)
+
 WATCHFACE_XML = REPO_ROOT / "app" / "src" / "main" / "res" / "raw" / "watchface.xml"
 STRINGS_XML = REPO_ROOT / "app" / "src" / "main" / "res" / "values" / "strings.xml"
 DRAWABLE_DIR = REPO_ROOT / "app" / "src" / "main" / "res" / "drawable"
-
-
-# =============================================================================
-# EXTENDED WFF v2 EXPRESSION EVALUATOR (STRINGS, NULL, CLAMP)
-# =============================================================================
-_TOKEN_RE = re.compile(
-    r"\s*(?:"
-    r"(?P<SOURCE>\[[A-Z0-9_.]+\])"
-    r"|(?P<STRING>\"[^\"]*\")"
-    r"|(?P<NUMBER>\d+(?:\.\d+)?)"
-    r"|(?P<OP>==|!=|<=|>=|&&|\|\||[+\-*/%<>?:(),!])"
-    r"|(?P<IDENT>[A-Za-z_][A-Za-z0-9_]*)"
-    r")"
-)
-
-
-class _ComplicationExprParser:
-    """Recursive-descent evaluator for WFF v2 expressions (including clamp, null, strings)."""
-
-    def __init__(self, expr: str, env: dict[str, object]) -> None:
-        self.expr = expr
-        self.env = env
-        self.tokens: list[tuple[str, str]] = []
-        pos = 0
-        while pos < len(expr):
-            if expr[pos].isspace():
-                pos += 1
-                continue
-            m = _TOKEN_RE.match(expr, pos)
-            if not m:
-                raise SyntaxError(f"Unexpected token at {pos} in WFF expression: {expr!r}")
-            kind = m.lastgroup
-            assert kind is not None
-            self.tokens.append((kind, m.group(kind)))
-            pos = m.end()
-        self.idx = 0
-
-    def _peek(self) -> tuple[str, str] | None:
-        return self.tokens[self.idx] if self.idx < len(self.tokens) else None
-
-    def _consume(self, expected_val: str | None = None) -> tuple[str, str]:
-        tok = self._peek()
-        if tok is None:
-            raise SyntaxError(f"Unexpected end of expression: {self.expr!r}")
-        if expected_val is not None and tok[1] != expected_val:
-            raise SyntaxError(
-                f"Expected {expected_val!r}, got {tok[1]!r} in {self.expr!r}"
-            )
-        self.idx += 1
-        return tok
-
-    def parse(self) -> object:
-        val = self._parse_ternary(True)
-        if self._peek() is not None:
-            raise SyntaxError(f"Trailing token {self._peek()!r} in {self.expr!r}")
-        return val
-
-    def _parse_ternary(self, active: bool) -> object:
-        cond = self._parse_or(active)
-        if self._peek() == ("OP", "?"):
-            self._consume("?")
-            take_true = active and bool(cond)
-            true_val = self._parse_ternary(take_true)
-            self._consume(":")
-            false_val = self._parse_ternary(active and not bool(cond))
-            return true_val if take_true else false_val
-        return cond
-
-    def _parse_or(self, active: bool) -> object:
-        left = self._parse_and(active)
-        while self._peek() == ("OP", "||"):
-            self._consume("||")
-            right = self._parse_and(active and not bool(left))
-            left = (bool(left) or bool(right)) if active else False
-        return left
-
-    def _parse_and(self, active: bool) -> object:
-        left = self._parse_equality(active)
-        while self._peek() == ("OP", "&&"):
-            self._consume("&&")
-            right = self._parse_equality(active and bool(left))
-            left = (bool(left) and bool(right)) if active else False
-        return left
-
-    def _parse_equality(self, active: bool) -> object:
-        left = self._parse_comparison(active)
-        while self._peek() in (("OP", "=="), ("OP", "!=")):
-            _, op = self._consume()
-            right = self._parse_comparison(active)
-            if active:
-                left = (left == right) if op == "==" else (left != right)
-        return left
-
-    def _parse_comparison(self, active: bool) -> object:
-        left = self._parse_additive(active)
-        while self._peek() in (("OP", "<"), ("OP", "<="), ("OP", ">"), ("OP", ">=")):
-            _, op = self._consume()
-            right = self._parse_additive(active)
-            if active:
-                if op == "<":
-                    left = left < right
-                elif op == "<=":
-                    left = left <= right
-                elif op == ">":
-                    left = left > right
-                else:
-                    left = left >= right
-        return left
-
-    def _parse_additive(self, active: bool) -> object:
-        left = self._parse_multiplicative(active)
-        while self._peek() in (("OP", "+"), ("OP", "-")):
-            _, op = self._consume()
-            right = self._parse_multiplicative(active)
-            if active:
-                left = (left + right) if op == "+" else (left - right)
-        return left
-
-    def _parse_multiplicative(self, active: bool) -> object:
-        left = self._parse_unary(active)
-        while self._peek() in (("OP", "*"), ("OP", "/"), ("OP", "%")):
-            _, op = self._consume()
-            right = self._parse_unary(active)
-            if active:
-                if op == "*":
-                    left = left * right
-                elif op == "/":
-                    left = left / right
-                else:
-                    left = left % right
-        return left
-
-    def _parse_unary(self, active: bool) -> object:
-        tok = self._peek()
-        if tok == ("OP", "-"):
-            self._consume("-")
-            val = self._parse_unary(active)
-            return -val if active else 0
-        if tok == ("OP", "+"):
-            self._consume("+")
-            val = self._parse_unary(active)
-            return +val if active else 0
-        if tok == ("OP", "!"):
-            self._consume("!")
-            val = self._parse_unary(active)
-            return (not bool(val)) if active else False
-        return self._parse_primary(active)
-
-    def _parse_primary(self, active: bool) -> object:
-        tok = self._peek()
-        if tok is None:
-            raise SyntaxError(f"Unexpected end of expression: {self.expr!r}")
-        kind, val = tok
-        if kind == "OP" and val == "(":
-            self._consume("(")
-            inner = self._parse_ternary(active)
-            self._consume(")")
-            return inner
-        if kind == "STRING":
-            self._consume()
-            return val[1:-1]
-        if kind == "NUMBER":
-            self._consume()
-            return float(val) if "." in val else int(val)
-        if kind == "SOURCE":
-            self._consume()
-            key = val[1:-1]
-            if not active:
-                return 0
-            if key not in self.env:
-                raise KeyError(f"Unknown WFF data source [{key}] in {self.expr!r}")
-            return self.env[key]
-        if kind == "IDENT":
-            self._consume()
-            if val in ("true", "TRUE"):
-                return True
-            if val in ("false", "FALSE"):
-                return False
-            if val == "null":
-                return None
-            if self._peek() == ("OP", "("):
-                self._consume("(")
-                args: list[object] = []
-                if self._peek() != ("OP", ")"):
-                    args.append(self._parse_ternary(active))
-                    while self._peek() == ("OP", ","):
-                        self._consume(",")
-                        args.append(self._parse_ternary(active))
-                self._consume(")")
-                if val == "clamp":
-                    if len(args) != 3:
-                        raise SyntaxError(f"clamp() expects 3 args in {self.expr!r}")
-                    if not active:
-                        return 0.0
-                    v, lo, hi = float(args[0]), float(args[1]), float(args[2])
-                    return max(lo, min(hi, v))
-                raise SyntaxError(f"Unsupported WFF function {val!r} in {self.expr!r}")
-            raise SyntaxError(f"Unexpected identifier {val!r} in {self.expr!r}")
-        raise SyntaxError(f"Unexpected token {tok!r} in {self.expr!r}")
-
-
-def eval_expr(expr: str, env: dict[str, object]) -> object:
-    return _ComplicationExprParser(expr.strip(), env).parse()
 
 
 @dataclass(frozen=True)
@@ -318,30 +121,6 @@ class EvaluatedComplication:
         )
 
 
-def _resolve_node_attrs(
-    el: ET.Element, env: dict[str, object], ambient: bool
-) -> dict[str, object]:
-    attrs: dict[str, object] = dict(el.attrib)
-    for child in el:
-        if child.tag == "Transform":
-            attrs[child.attrib["target"]] = eval_expr(child.attrib["value"], env)
-        elif child.tag == "Variant":
-            if ambient and child.attrib.get("mode") == "AMBIENT":
-                attrs[child.attrib["target"]] = eval_expr(child.attrib["value"], env)
-    return attrs
-
-
-def _format_template(tmpl_el: ET.Element, env: dict[str, object]) -> str:
-    fmt = tmpl_el.text or ""
-    params: list[object] = []
-    for child in tmpl_el:
-        if child.tag == "Parameter":
-            params.append(eval_expr(child.attrib["expression"], env))
-            if child.tail:
-                fmt += child.tail
-    return fmt % tuple(params) if params else fmt
-
-
 def evaluate_complication_slot(
     root: ET.Element,
     slot_id: str,
@@ -371,27 +150,11 @@ def evaluate_complication_slot(
 
     def walk(node: ET.Element, ox: float, oy: float, parent_alpha: float) -> None:
         if node.tag == "Condition":
-            exprs: dict[str, str] = {}
-            exprs_el = node.find("Expressions")
-            if exprs_el is not None:
-                for e in exprs_el.findall("Expression"):
-                    exprs[e.attrib["name"]] = (e.text or "").strip()
-            matched = False
-            for ch in node:
-                if ch.tag == "Compare":
-                    if bool(eval_expr(exprs[ch.attrib["expression"]], env)):
-                        for sub in ch:
-                            walk(sub, ox, oy, parent_alpha)
-                        matched = True
-                        break
-            if not matched:
-                default_el = node.find("Default")
-                if default_el is not None:
-                    for sub in default_el:
-                        walk(sub, ox, oy, parent_alpha)
+            for sub in select_condition_children(node, env):
+                walk(sub, ox, oy, parent_alpha)
             return
 
-        attrs = _resolve_node_attrs(node, env, ambient)
+        attrs, _ = resolve_element_attrs(node, env, ambient)
         own_alpha = float(attrs.get("alpha", 255))
         eff_alpha = parent_alpha * (own_alpha / 255.0)
         if eff_alpha <= 0.0:
@@ -428,7 +191,7 @@ def evaluate_complication_slot(
             assert font_el is not None
             tmpl_el = font_el.find("Template")
             if tmpl_el is not None:
-                rendered = _format_template(tmpl_el, env)
+                rendered, _ = render_template(tmpl_el, env)
             else:
                 rendered = (font_el.text or "").strip()
             out.texts.append(
@@ -455,7 +218,7 @@ def evaluate_complication_slot(
             pname = str(attrs.get("name", "PartDraw"))
             for ch in node:
                 if ch.tag == "Arc":
-                    a = _resolve_node_attrs(ch, env, ambient)
+                    a, _ = resolve_element_attrs(ch, env, ambient)
                     stroke = ch.find("Stroke")
                     assert stroke is not None
                     out.arcs.append(
@@ -473,7 +236,7 @@ def evaluate_complication_slot(
                         )
                     )
                 elif ch.tag == "Line":
-                    l = _resolve_node_attrs(ch, env, ambient)
+                    l, _ = resolve_element_attrs(ch, env, ambient)
                     stroke = ch.find("Stroke")
                     assert stroke is not None
                     out.lines.append(
@@ -489,7 +252,7 @@ def evaluate_complication_slot(
                         )
                     )
                 elif ch.tag == "Rectangle":
-                    r = _resolve_node_attrs(ch, env, ambient)
+                    r, _ = resolve_element_attrs(ch, env, ambient)
                     fill = ch.find("Fill")
                     assert fill is not None
                     out.rects.append(
@@ -641,6 +404,37 @@ class TestTopBezelArcTelemetrySlot(unittest.TestCase):
         self.assertEqual(evaluate_complication_slot(self.root, "1", "EMPTY", {}, ambient=False).total_elements(), 0)
         self.assertEqual(evaluate_complication_slot(self.root, "1", "EMPTY", {}, ambient=True).total_elements(), 0)
 
+        # Icon/text non-overlap and zero Active<->AOD horizontal jump on Slot 1
+        for comp_type, env in (("LONG_TEXT", env_title), ("LONG_TEXT", env_no_title), ("SHORT_TEXT", env_date)):
+            with self.subTest(slot1_alignment=comp_type, has_title=bool(env.get("COMPLICATION.TITLE"))):
+                act = evaluate_complication_slot(self.root, "1", comp_type, env, ambient=False)
+                aod = evaluate_complication_slot(self.root, "1", comp_type, env, ambient=True)
+                self.assertEqual(len(act.texts), 1)
+                self.assertEqual(len(aod.texts), 1)
+                self.assertEqual(len(act.images), 1)
+                at, dt, icon = act.texts[0], aod.texts[0], act.images[0]
+                assert at.start_angle is not None and at.end_angle is not None
+                assert dt.start_angle is not None and dt.end_angle is not None
+                # Symmetric bounds centered on 0 deg (12 o'clock) with zero Active<->AOD jump
+                self.assertEqual((at.start_angle, at.end_angle), (-42.0, 42.0))
+                self.assertEqual((dt.start_angle, dt.end_angle), (at.start_angle, at.end_angle))
+                # Clockwise-most corner of 16x16 icon must stay strictly left of text startAngle (-42 deg)
+                icon_corners = (
+                    (icon.x, icon.y),
+                    (icon.x + icon.width, icon.y),
+                    (icon.x, icon.y + icon.height),
+                    (icon.x + icon.width, icon.y + icon.height),
+                )
+                corner_angles_wff = [
+                    math.degrees(math.atan2(cx - 204.0, -(cy - 204.0))) for cx, cy in icon_corners
+                ]
+                self.assertGreaterEqual(min(corner_angles_wff), -52.0, "Icon must stay inside -52 deg notch")
+                self.assertLess(
+                    max(corner_angles_wff),
+                    at.start_angle,
+                    f"Slot 1 {comp_type} icon max angle {max(corner_angles_wff):.2f} collides with text start {at.start_angle}",
+                )
+
 
 class TestFlankTelemetrySlotsAndLayer8Hygiene(unittest.TestCase):
     """Slice 2: Slots 2 & 3 (Upper-Left & Upper-Right Flanks) and Layer 8 WFF hygiene."""
@@ -654,7 +448,7 @@ class TestFlankTelemetrySlotsAndLayer8Hygiene(unittest.TestCase):
     def test_slots_2_and_3_declarations_bounding_boxes_and_defaults(self) -> None:
         specs = (
             ("2", "@string/slot_upper_left_flank_name", ("48", "126", "72", "50"), "WATCH_BATTERY", "RANGED_VALUE"),
-            ("3", "@string/slot_upper_right_flank_name", ("288", "126", "72", "50"), "STEP_COUNT", "SHORT_TEXT"),
+            ("3", "@string/slot_upper_right_flank_name", ("288", "126", "72", "50"), "STEP_COUNT", "GOAL_PROGRESS"),
         )
         for slot_id, exp_display, exp_box, exp_provider, exp_type in specs:
             with self.subTest(slot_id=slot_id):
@@ -765,6 +559,19 @@ class TestFlankTelemetrySlotsAndLayer8Hygiene(unittest.TestCase):
                 aod_mono = evaluate_complication_slot(self.root, slot_id, "MONOCHROMATIC_IMAGE", env_goal, ambient=True)
                 self.assertEqual(aod_mono.total_elements(), 0)
 
+                # Active text vertical clearance (height >= 26 avoids clipping 19px bold glyphs)
+                for comp_type, env in (
+                    ("SHORT_TEXT", env_goal),
+                    ("RANGED_VALUE", env_ranged),
+                    ("GOAL_PROGRESS", env_goal),
+                ):
+                    act_t = evaluate_complication_slot(self.root, slot_id, comp_type, env, ambient=False)
+                    txt = act_t.texts[0]
+                    icon = act_t.images[0]
+                    self.assertGreaterEqual(txt.height, 26.0, f"Slot {slot_id} {comp_type} active text clips 19px bold")
+                    self.assertGreaterEqual(txt.y, icon.y + icon.height, f"Slot {slot_id} {comp_type} text overlaps icon")
+                    self.assertLessEqual(txt.y + txt.height, 44.0, f"Slot {slot_id} {comp_type} text overlaps bar/bottom")
+
                 # AMBIENT collapse on SHORT_TEXT, RANGED_VALUE, GOAL_PROGRESS -> dimmed #847D72 text ONLY
                 for comp_type, env in (
                     ("SHORT_TEXT", env_goal),
@@ -775,6 +582,7 @@ class TestFlankTelemetrySlotsAndLayer8Hygiene(unittest.TestCase):
                     self.assertEqual(len(aod.texts), 1)
                     self.assertEqual(aod.texts[0].color, "#FF847D72")
                     self.assertEqual(int(aod.texts[0].size), 19)
+                    self.assertGreaterEqual(aod.texts[0].height, 26.0, f"Slot {slot_id} {comp_type} AOD text clips 19px bold")
                     # Centered vertically inside 50px tall bay: y + height/2 == 25.0
                     self.assertAlmostEqual(aod.texts[0].y + aod.texts[0].height * 0.5, 25.0, places=1)
                     self.assertEqual(aod.images, [], f"Slot {slot_id} {comp_type} icon must hide in AMBIENT")
@@ -800,6 +608,17 @@ class TestFlankTelemetrySlotsAndLayer8Hygiene(unittest.TestCase):
         for slot in scene.findall("ComplicationSlot"):
             raw_xml = ET.tostring(slot, encoding="unicode")
             self.assertNotIn("[SECOND", raw_xml, "Layer 8 Telemetry Slots must not depend on [SECOND]")
+            empty_comp = next((c for c in slot.findall("Complication") if c.attrib.get("type") == "EMPTY"), None)
+            self.assertIsNotNone(empty_comp, f"Slot {slot.attrib.get('slotId')} must declare EMPTY Complication")
+            assert empty_comp is not None
+            empty_children = list(empty_comp)
+            self.assertEqual(
+                len(empty_children),
+                1,
+                "<Complication type='EMPTY'> should include one invisible alpha='0' <Group> for strict XSD compatibility",
+            )
+            self.assertEqual(empty_children[0].tag, "Group")
+            self.assertEqual(empty_children[0].attrib.get("alpha"), "0")
             for el in slot.iter():
                 if el.tag == "Font":
                     size_str = el.attrib.get("size", "")

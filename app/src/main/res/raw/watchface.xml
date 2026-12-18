@@ -85,7 +85,7 @@
             <Group name="safe_sector_active_group" x="46" y="46" width="316" height="316">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <PartImage name="safe_sector_mask" x="0" y="0" width="316" height="316" pivotX="0.5" pivotY="0.5" renderMode="MASK">
-                    <Transform target="angle" value="[MINUTE] &lt; 5 ? (20 - [MINUTE] * 4) : ([MINUTE] == 59 ? -59.54 : -([MINUTE] - 5) * 1.0007)" />
+                    <Transform target="angle" value="[MINUTE] &lt; 5 ? (20 - [MINUTE] * 4) : -([MINUTE] - 5) * 1.0007" />
                     <Image resource="safe_sector_mask" />
                 </PartImage>
                 <PartImage name="safe_sector_source" x="0" y="0" width="316" height="316" renderMode="SOURCE">
@@ -111,7 +111,7 @@
         <!-- Layer 3: Red Firing Wedge (Circumnavigation: 5 <= [MINUTE] <= 58) -->
         <Group name="layer_3_firing_wedge" x="46" y="46" width="316" height="316" pivotX="0.5" pivotY="0.5">
             <Transform target="alpha" value="[MINUTE] &gt;= 5 &amp;&amp; [MINUTE] &lt;= 58 ? 255 : 0" />
-            <Transform target="angle" value="[MINUTE] &lt; 5 ? (20 - [MINUTE] * 4) : ([MINUTE] == 59 ? -59.54 : -([MINUTE] - 5) * 1.0007)" />
+            <Transform target="angle" value="-([MINUTE] - 5) * 1.0007" />
             <PartImage name="firing_wedge_active" x="0" y="0" width="316" height="316">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Image resource="firing_wedge_active" />
@@ -125,7 +125,7 @@
         <!-- Layer 4: Occluded Approach Tangent Sightline ([MINUTE] <= 4) -->
         <Group name="layer_4_tangent_sightline" x="46" y="46" width="316" height="316" pivotX="0.5" pivotY="0.5">
             <Transform target="alpha" value="[MINUTE] &lt;= 4 ? 255 : 0" />
-            <Transform target="angle" value="[MINUTE] &lt; 5 ? (20 - [MINUTE] * 4) : ([MINUTE] == 59 ? -59.54 : -([MINUTE] - 5) * 1.0007)" />
+            <Transform target="angle" value="20 - [MINUTE] * 4" />
             <PartImage name="tangent_line_active" x="0" y="0" width="316" height="316">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Image resource="tangent_line_active" />
@@ -245,7 +245,7 @@
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
                         <BitmapFont family="overbridge_17_active" size="22">
-                            <Template>00:%02d:%02d<Parameter expression="59 - [MINUTE]" /><Parameter expression="59 - [SECOND]" /></Template>
+                            <Template>00:%02d:%02d<Parameter expression="round(59 - [MINUTE])" /><Parameter expression="round(59 - [SECOND])" /></Template>
                         </BitmapFont>
                     </Text>
                 </PartText>
@@ -253,7 +253,7 @@
                     <Variant mode="AMBIENT" target="alpha" value="255" />
                     <Text align="CENTER">
                         <BitmapFont family="overbridge_17_aod" size="22">
-                            <Template>00:%02d<Parameter expression="59 - [MINUTE]" /></Template>
+                            <Template>00:%02d<Parameter expression="round(59 - [MINUTE])" /></Template>
                         </BitmapFont>
                     </Text>
                 </PartText>
@@ -293,7 +293,7 @@
                         <Stroke color="#5CAF9476" thickness="1.1" />
                     </Arc>
                 </PartDraw>
-                <PartImage name="slot1_long_icon" x="68" y="68" width="16" height="16" tintColor="#FFF0802A">
+                <PartImage name="slot1_long_icon" x="61" y="75" width="16" height="16" tintColor="#FFF0802A">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
                 </PartImage>
@@ -305,7 +305,7 @@
                         <Group name="slot1_long_title_and_text" x="0" y="0" width="408" height="408">
                             <PartText name="slot1_long_text_active" x="0" y="0" width="408" height="408">
                                 <Variant mode="AMBIENT" target="alpha" value="0" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-38" endAngle="50" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
                                     <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#FFEDE0C8">
                                         <Template>%s · %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
@@ -313,7 +313,7 @@
                             </PartText>
                             <PartText name="slot1_long_text_aod" x="0" y="0" width="408" height="408" alpha="0">
                                 <Variant mode="AMBIENT" target="alpha" value="255" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-48" endAngle="48" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
                                     <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#FF867F74">
                                         <Template>%s · %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
@@ -325,7 +325,7 @@
                         <Group name="slot1_long_text_only" x="0" y="0" width="408" height="408">
                             <PartText name="slot1_long_notitle_active" x="0" y="0" width="408" height="408">
                                 <Variant mode="AMBIENT" target="alpha" value="0" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-38" endAngle="50" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
                                     <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#FFEDE0C8">
                                         <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
@@ -333,7 +333,7 @@
                             </PartText>
                             <PartText name="slot1_long_notitle_aod" x="0" y="0" width="408" height="408" alpha="0">
                                 <Variant mode="AMBIENT" target="alpha" value="255" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-48" endAngle="48" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
                                     <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#FF867F74">
                                         <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
@@ -351,7 +351,7 @@
                         <Stroke color="#5CAF9476" thickness="1.1" />
                     </Arc>
                 </PartDraw>
-                <PartImage name="slot1_short_icon" x="68" y="68" width="16" height="16" tintColor="#FFF0802A">
+                <PartImage name="slot1_short_icon" x="61" y="75" width="16" height="16" tintColor="#FFF0802A">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
                 </PartImage>
@@ -363,7 +363,7 @@
                         <Group name="slot1_short_title_and_text" x="0" y="0" width="408" height="408">
                             <PartText name="slot1_short_text_active" x="0" y="0" width="408" height="408">
                                 <Variant mode="AMBIENT" target="alpha" value="0" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-46" endAngle="46" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
                                     <Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FFEDE0C8">
                                         <Template>%s %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
@@ -371,7 +371,7 @@
                             </PartText>
                             <PartText name="slot1_short_text_aod" x="0" y="0" width="408" height="408" alpha="0">
                                 <Variant mode="AMBIENT" target="alpha" value="255" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-48" endAngle="48" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
                                     <Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FF867F74">
                                         <Template>%s %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
@@ -383,7 +383,7 @@
                         <Group name="slot1_short_text_only" x="0" y="0" width="408" height="408">
                             <PartText name="slot1_short_notitle_active" x="0" y="0" width="408" height="408">
                                 <Variant mode="AMBIENT" target="alpha" value="0" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-46" endAngle="46" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
                                     <Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FFEDE0C8">
                                         <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
@@ -391,7 +391,7 @@
                             </PartText>
                             <PartText name="slot1_short_notitle_aod" x="0" y="0" width="408" height="408" alpha="0">
                                 <Variant mode="AMBIENT" target="alpha" value="255" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-48" endAngle="48" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
                                     <Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FF867F74">
                                         <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
@@ -415,7 +415,9 @@
                 </PartImage>
             </Complication>
 
-            <Complication type="EMPTY" />
+            <Complication type="EMPTY">
+                <Group name="slot1_empty" x="0" y="0" width="1" height="1" alpha="0" />
+            </Complication>
         </ComplicationSlot>
 
         <!-- Slot 2: Upper-Left Flank (72x50 bay centered at 84, 151; default WATCH_BATTERY) -->
@@ -451,7 +453,7 @@
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
                 </PartImage>
-                <PartText name="slot2_short_text_active" x="6" y="19" width="60" height="22">
+                <PartText name="slot2_short_text_active" x="6" y="18" width="60" height="26">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER" ellipsis="TRUE">
                         <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFEFE2CC">
@@ -459,7 +461,7 @@
                         </Font>
                     </Text>
                 </PartText>
-                <PartText name="slot2_short_text_aod" x="6" y="14" width="60" height="22" alpha="0">
+                <PartText name="slot2_short_text_aod" x="6" y="12" width="60" height="26" alpha="0">
                     <Variant mode="AMBIENT" target="alpha" value="255" />
                     <Text align="CENTER" ellipsis="TRUE">
                         <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
@@ -493,7 +495,7 @@
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
                 </PartImage>
-                <PartText name="slot2_ranged_text_active" x="6" y="19" width="60" height="22">
+                <PartText name="slot2_ranged_text_active" x="6" y="18" width="60" height="26">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER" ellipsis="TRUE">
                         <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFEFE2CC">
@@ -501,7 +503,7 @@
                         </Font>
                     </Text>
                 </PartText>
-                <PartText name="slot2_ranged_text_aod" x="6" y="14" width="60" height="22" alpha="0">
+                <PartText name="slot2_ranged_text_aod" x="6" y="12" width="60" height="26" alpha="0">
                     <Variant mode="AMBIENT" target="alpha" value="255" />
                     <Text align="CENTER" ellipsis="TRUE">
                         <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
@@ -535,7 +537,7 @@
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
                 </PartImage>
-                <PartText name="slot2_goal_text_active" x="6" y="19" width="60" height="22">
+                <PartText name="slot2_goal_text_active" x="6" y="18" width="60" height="26">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER" ellipsis="TRUE">
                         <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFEFE2CC">
@@ -543,7 +545,7 @@
                         </Font>
                     </Text>
                 </PartText>
-                <PartText name="slot2_goal_text_aod" x="6" y="14" width="60" height="22" alpha="0">
+                <PartText name="slot2_goal_text_aod" x="6" y="12" width="60" height="26" alpha="0">
                     <Variant mode="AMBIENT" target="alpha" value="255" />
                     <Text align="CENTER" ellipsis="TRUE">
                         <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
@@ -572,7 +574,9 @@
                 </PartImage>
             </Complication>
 
-            <Complication type="EMPTY" />
+            <Complication type="EMPTY">
+                <Group name="slot2_empty" x="0" y="0" width="1" height="1" alpha="0" />
+            </Complication>
         </ComplicationSlot>
 
         <!-- Slot 3: Upper-Right Flank (72x50 bay centered at 324, 151; default STEP_COUNT) -->
@@ -589,7 +593,7 @@
             <BoundingBox x="0" y="0" width="72" height="50" />
             <DefaultProviderPolicy
                 defaultSystemProvider="STEP_COUNT"
-                defaultSystemProviderType="SHORT_TEXT" />
+                defaultSystemProviderType="GOAL_PROGRESS" />
 
             <Complication type="SHORT_TEXT">
                 <PartDraw name="slot3_short_bracket" x="0" y="0" width="72" height="50">
@@ -608,7 +612,7 @@
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
                 </PartImage>
-                <PartText name="slot3_short_text_active" x="6" y="19" width="60" height="22">
+                <PartText name="slot3_short_text_active" x="6" y="18" width="60" height="26">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER" ellipsis="TRUE">
                         <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFEFE2CC">
@@ -616,7 +620,7 @@
                         </Font>
                     </Text>
                 </PartText>
-                <PartText name="slot3_short_text_aod" x="6" y="14" width="60" height="22" alpha="0">
+                <PartText name="slot3_short_text_aod" x="6" y="12" width="60" height="26" alpha="0">
                     <Variant mode="AMBIENT" target="alpha" value="255" />
                     <Text align="CENTER" ellipsis="TRUE">
                         <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
@@ -650,7 +654,7 @@
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
                 </PartImage>
-                <PartText name="slot3_ranged_text_active" x="6" y="19" width="60" height="22">
+                <PartText name="slot3_ranged_text_active" x="6" y="18" width="60" height="26">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER" ellipsis="TRUE">
                         <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFEFE2CC">
@@ -658,7 +662,7 @@
                         </Font>
                     </Text>
                 </PartText>
-                <PartText name="slot3_ranged_text_aod" x="6" y="14" width="60" height="22" alpha="0">
+                <PartText name="slot3_ranged_text_aod" x="6" y="12" width="60" height="26" alpha="0">
                     <Variant mode="AMBIENT" target="alpha" value="255" />
                     <Text align="CENTER" ellipsis="TRUE">
                         <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
@@ -692,7 +696,7 @@
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
                 </PartImage>
-                <PartText name="slot3_goal_text_active" x="6" y="19" width="60" height="22">
+                <PartText name="slot3_goal_text_active" x="6" y="18" width="60" height="26">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER" ellipsis="TRUE">
                         <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFEFE2CC">
@@ -700,7 +704,7 @@
                         </Font>
                     </Text>
                 </PartText>
-                <PartText name="slot3_goal_text_aod" x="6" y="14" width="60" height="22" alpha="0">
+                <PartText name="slot3_goal_text_aod" x="6" y="12" width="60" height="26" alpha="0">
                     <Variant mode="AMBIENT" target="alpha" value="255" />
                     <Text align="CENTER" ellipsis="TRUE">
                         <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
@@ -729,7 +733,9 @@
                 </PartImage>
             </Complication>
 
-            <Complication type="EMPTY" />
+            <Complication type="EMPTY">
+                <Group name="slot3_empty" x="0" y="0" width="1" height="1" alpha="0" />
+            </Complication>
         </ComplicationSlot>
     </Scene>
 </WatchFace>
