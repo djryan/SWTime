@@ -275,9 +275,9 @@
             <BoundingArc
                 centerX="204"
                 centerY="204"
-                width="362"
-                height="362"
-                thickness="28"
+                width="398"
+                height="398"
+                thickness="44"
                 startAngle="-52"
                 endAngle="52"
                 direction="CLOCKWISE"
@@ -289,11 +289,11 @@
             <Complication type="LONG_TEXT">
                 <PartDraw name="slot1_long_inner_arc" x="0" y="0" width="408" height="408">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
-                    <Arc centerX="204" centerY="204" width="338" height="338" startAngle="-50" endAngle="50" direction="CLOCKWISE">
+                    <Arc centerX="204" centerY="204" width="320" height="320" startAngle="-50" endAngle="50" direction="CLOCKWISE">
                         <Stroke color="#5CAF9476" thickness="1.1" />
                     </Arc>
                 </PartDraw>
-                <PartImage name="slot1_long_icon" x="61" y="75" width="16" height="16" tintColor="#FFF0802A">
+                <PartImage name="slot1_long_icon" x="65" y="76" width="16" height="16" tintColor="#FFF0802A">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
                 </PartImage>
@@ -305,16 +305,16 @@
                         <Group name="slot1_long_title_and_text" x="0" y="0" width="408" height="408">
                             <PartText name="slot1_long_text_active" x="0" y="0" width="408" height="408">
                                 <Variant mode="AMBIENT" target="alpha" value="0" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
-                                    <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#FFEDE0C8">
+                                <TextCircular centerX="204" centerY="204" width="354" height="354" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FFEDE0C8">
                                         <Template>%s · %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
                                 </TextCircular>
                             </PartText>
                             <PartText name="slot1_long_text_aod" x="0" y="0" width="408" height="408" alpha="0">
                                 <Variant mode="AMBIENT" target="alpha" value="255" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
-                                    <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#FF867F74">
+                                <TextCircular centerX="204" centerY="204" width="354" height="354" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FF867F74">
                                         <Template>%s · %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
                                 </TextCircular>
@@ -325,16 +325,16 @@
                         <Group name="slot1_long_text_only" x="0" y="0" width="408" height="408">
                             <PartText name="slot1_long_notitle_active" x="0" y="0" width="408" height="408">
                                 <Variant mode="AMBIENT" target="alpha" value="0" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
-                                    <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#FFEDE0C8">
+                                <TextCircular centerX="204" centerY="204" width="354" height="354" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FFEDE0C8">
                                         <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
                                 </TextCircular>
                             </PartText>
                             <PartText name="slot1_long_notitle_aod" x="0" y="0" width="408" height="408" alpha="0">
                                 <Variant mode="AMBIENT" target="alpha" value="255" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
-                                    <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#FF867F74">
+                                <TextCircular centerX="204" centerY="204" width="354" height="354" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FF867F74">
                                         <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
                                 </TextCircular>
@@ -347,11 +347,11 @@
             <Complication type="SHORT_TEXT">
                 <PartDraw name="slot1_short_inner_arc" x="0" y="0" width="408" height="408">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
-                    <Arc centerX="204" centerY="204" width="338" height="338" startAngle="-50" endAngle="50" direction="CLOCKWISE">
+                    <Arc centerX="204" centerY="204" width="320" height="320" startAngle="-50" endAngle="50" direction="CLOCKWISE">
                         <Stroke color="#5CAF9476" thickness="1.1" />
                     </Arc>
                 </PartDraw>
-                <PartImage name="slot1_short_icon" x="61" y="75" width="16" height="16" tintColor="#FFF0802A">
+                <PartImage name="slot1_short_icon" x="65" y="76" width="16" height="16" tintColor="#FFF0802A">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
                 </PartImage>
@@ -363,16 +363,16 @@
                         <Group name="slot1_short_title_and_text" x="0" y="0" width="408" height="408">
                             <PartText name="slot1_short_text_active" x="0" y="0" width="408" height="408">
                                 <Variant mode="AMBIENT" target="alpha" value="0" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
-                                    <Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FFEDE0C8">
+                                <TextCircular centerX="204" centerY="204" width="354" height="354" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FFEDE0C8">
                                         <Template>%s %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
                                 </TextCircular>
                             </PartText>
                             <PartText name="slot1_short_text_aod" x="0" y="0" width="408" height="408" alpha="0">
                                 <Variant mode="AMBIENT" target="alpha" value="255" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
-                                    <Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FF867F74">
+                                <TextCircular centerX="204" centerY="204" width="354" height="354" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FF867F74">
                                         <Template>%s %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
                                 </TextCircular>
@@ -383,16 +383,16 @@
                         <Group name="slot1_short_text_only" x="0" y="0" width="408" height="408">
                             <PartText name="slot1_short_notitle_active" x="0" y="0" width="408" height="408">
                                 <Variant mode="AMBIENT" target="alpha" value="0" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
-                                    <Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FFEDE0C8">
+                                <TextCircular centerX="204" centerY="204" width="354" height="354" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FFEDE0C8">
                                         <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
                                 </TextCircular>
                             </PartText>
                             <PartText name="slot1_short_notitle_aod" x="0" y="0" width="408" height="408" alpha="0">
                                 <Variant mode="AMBIENT" target="alpha" value="255" />
-                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
-                                    <Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FF867F74">
+                                <TextCircular centerX="204" centerY="204" width="354" height="354" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FF867F74">
                                         <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
                                 </TextCircular>
@@ -405,11 +405,11 @@
             <Complication type="MONOCHROMATIC_IMAGE">
                 <PartDraw name="slot1_mono_inner_arc" x="0" y="0" width="408" height="408">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
-                    <Arc centerX="204" centerY="204" width="338" height="338" startAngle="-50" endAngle="50" direction="CLOCKWISE">
+                    <Arc centerX="204" centerY="204" width="320" height="320" startAngle="-50" endAngle="50" direction="CLOCKWISE">
                         <Stroke color="#5CAF9476" thickness="1.1" />
                     </Arc>
                 </PartDraw>
-                <PartImage name="slot1_mono_icon" x="194" y="13" width="20" height="20" tintColor="#FFF0802A">
+                <PartImage name="slot1_mono_icon" x="193" y="16" width="22" height="22" tintColor="#FFF0802A">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
                 </PartImage>

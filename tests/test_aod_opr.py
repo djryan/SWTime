@@ -307,9 +307,9 @@ class TestTopBezelArcTelemetrySlot(unittest.TestCase):
         assert arc is not None
         self.assertEqual(float(arc.attrib["centerX"]), 204.0)
         self.assertEqual(float(arc.attrib["centerY"]), 204.0)
-        self.assertEqual(float(arc.attrib["width"]), 362.0)   # 2 * r(181)
-        self.assertEqual(float(arc.attrib["height"]), 362.0)
-        self.assertEqual(float(arc.attrib["thickness"]), 28.0)
+        self.assertEqual(float(arc.attrib["width"]), 398.0)   # outer r=199; thickness=44 inward -> r=155..199
+        self.assertEqual(float(arc.attrib["height"]), 398.0)
+        self.assertEqual(float(arc.attrib["thickness"]), 44.0)
         self.assertEqual(float(arc.attrib["startAngle"]), -52.0)
         self.assertEqual(float(arc.attrib["endAngle"]), 52.0)
         self.assertEqual(arc.attrib.get("direction"), "CLOCKWISE")
@@ -345,14 +345,14 @@ class TestTopBezelArcTelemetrySlot(unittest.TestCase):
         self.assertEqual(t.weight, "BOLD")
         self.assertEqual(t.ellipsis, "TRUE")
         self.assertEqual(t.color, "#FFEDE0C8")
-        # Integer font size for strict WFF v2 XSD compatibility (17px within 16.5-19px band)
+        # Integer font size for strict WFF v2 XSD compatibility (22px readable curved text, unclipped inside r=155..199)
         self.assertTrue(t.size.isdigit(), f"<Font size={t.size!r}> must be integer in WFF v2 XSD")
-        self.assertEqual(int(t.size), 17)
+        self.assertEqual(int(t.size), 22)
         self.assertEqual(len(active_long.images), 1)
         self.assertEqual(active_long.images[0].resource, "[COMPLICATION.MONOCHROMATIC_IMAGE]")
         self.assertEqual(active_long.images[0].tint_color, "#FFF0802A")
         self.assertEqual(len(active_long.arcs), 1)
-        self.assertAlmostEqual(active_long.arcs[0].width, 338.0, places=1)  # r = 169 inner arc
+        self.assertAlmostEqual(active_long.arcs[0].width, 320.0, places=1)  # r = 160 inner arc
 
         # LONG_TEXT without Title -> clean fallback to TEXT only
         env_no_title = {
@@ -383,7 +383,7 @@ class TestTopBezelArcTelemetrySlot(unittest.TestCase):
         self.assertEqual(len(active_short.texts), 1)
         self.assertTrue(active_short.texts[0].is_circular)
         self.assertEqual(active_short.texts[0].text, "FRI DEC 18")
-        self.assertEqual(int(active_short.texts[0].size), 18)
+        self.assertEqual(int(active_short.texts[0].size), 22)
         self.assertEqual(active_short.texts[0].color, "#FFEDE0C8")
         self.assertEqual(len(active_short.arcs), 1)
 
