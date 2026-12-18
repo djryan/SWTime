@@ -369,7 +369,7 @@ class TestTopBezelArcTelemetrySlot(unittest.TestCase):
         self.assertEqual(len(aod_long.texts), 1)
         self.assertTrue(aod_long.texts[0].is_circular)
         self.assertEqual(aod_long.texts[0].text, "3:00 PM · DESIGN REVIEW")
-        self.assertEqual(aod_long.texts[0].color, "#FF867F74")
+        self.assertEqual(aod_long.texts[0].color, "#FFB8AFA2")
         self.assertEqual(aod_long.images, [], "Slot 1 icon must be hidden in AMBIENT")
         self.assertEqual(aod_long.arcs, [], "Slot 1 inner arc must be hidden in AMBIENT")
 
@@ -389,7 +389,7 @@ class TestTopBezelArcTelemetrySlot(unittest.TestCase):
 
         aod_short = evaluate_complication_slot(self.root, "1", "SHORT_TEXT", env_date, ambient=True)
         self.assertEqual(len(aod_short.texts), 1)
-        self.assertEqual(aod_short.texts[0].color, "#FF867F74")
+        self.assertEqual(aod_short.texts[0].color, "#FFB8AFA2")
         self.assertEqual(aod_short.images, [])
         self.assertEqual(aod_short.arcs, [])
 
@@ -580,7 +580,7 @@ class TestFlankTelemetrySlotsAndLayer8Hygiene(unittest.TestCase):
                 ):
                     aod = evaluate_complication_slot(self.root, slot_id, comp_type, env, ambient=True)
                     self.assertEqual(len(aod.texts), 1)
-                    self.assertEqual(aod.texts[0].color, "#FF847D72")
+                    self.assertEqual(aod.texts[0].color, "#FFB8AFA2")
                     self.assertEqual(int(aod.texts[0].size), 19)
                     self.assertGreaterEqual(aod.texts[0].height, 26.0, f"Slot {slot_id} {comp_type} AOD text clips 19px bold")
                     # Centered vertically inside 50px tall bay: y + height/2 == 25.0

@@ -607,8 +607,8 @@ def render_dial_chrome(aod: bool) -> Canvas:
                 lambda x, y, _a1=a1, _a2=a2, _ri=r_in, _ro=r_out: abs(
                     _annular_sector_sdf(x, y, cx, cy, _a1, _a2, _ri, _ro)
                 )
-                - 0.6,
-                (138, 30, 34, 0.55),
+                - 0.9,
+                (210, 56, 58, 0.90),
                 bbox,
             )
         else:
@@ -639,8 +639,8 @@ def render_dial_chrome(aod: bool) -> Canvas:
         cx,
         cy,
         float(RO),
-        1.2,
-        (65, 78, 94, 0.35) if aod else (92, 108, 128, 0.38),
+        1.6 if aod else 1.2,
+        (120, 140, 165, 0.65) if aod else (92, 108, 128, 0.38),
     )
 
     if not aod:
@@ -776,7 +776,7 @@ def render_firing_wedge(aod: bool, minute: int = 5) -> Canvas:
     n2x, n2y = math.sin(dir_left), -math.cos(dir_left)
     outer_span = (left_outer_angle - tan_outer_angle) % (2.0 * math.pi)
 
-    r_lim = RO - (0.7 if aod else 0.6)
+    r_lim = RO - (1.1 if aod else 0.6)
 
     def wedge_sdf(px: float, py: float, r_outer: float) -> float:
         rx = px - cx
@@ -807,11 +807,11 @@ def render_firing_wedge(aod: bool, minute: int = 5) -> Canvas:
 
     if aod:
         canvas.rasterize_sdf(
-            lambda x, y: abs(wedge_sdf(x, y, r_lim)) - 0.7,
-            (232, 59, 48, 0.70),
+            lambda x, y: abs(wedge_sdf(x, y, r_lim)) - 1.1,
+            (255, 78, 62, 0.95),
             bbox,
         )
-        canvas.draw_line(dsx, dsy, tox, toy, 1.1, (255, 190, 120, 0.55))
+        canvas.draw_line(dsx, dsy, tox, toy, 2.0, (255, 215, 160, 0.95))
     else:
         canvas.rasterize_sdf(
             lambda x, y: wedge_sdf(x, y, float(RO)),
@@ -835,7 +835,7 @@ def render_tangent_line(aod: bool, minute: int = 5) -> Canvas:
     dsx, dsy = geom["ds"]
     tox, toy = geom["tan_outer"]
     if aod:
-        canvas.draw_line(dsx, dsy, tox, toy, 1.1, (255, 190, 120, 0.55))
+        canvas.draw_line(dsx, dsy, tox, toy, 2.0, (255, 215, 160, 0.95))
     else:
         canvas.draw_line(dsx, dsy, tox, toy, 1.5, (255, 224, 180, 0.85))
     return canvas
@@ -858,10 +858,10 @@ def render_clearance_beam(aod: bool) -> Canvas:
         lock_r = 21.0
         reticle_color: str | tuple[int, int, int, float] = "#FF4C2C"
     else:
-        # Crisp static core beam (1.8px, no halo)
-        canvas.draw_line(dsx, dsy, y4x, y4y, 1.8, (232, 72, 42, 0.85), cap="butt")
+        # Crisp static core beam (2.6px, no halo)
+        canvas.draw_line(dsx, dsy, y4x, y4y, 2.6, (255, 96, 54, 0.95), cap="butt")
         lock_r = 19.0
-        reticle_color = (232, 72, 42, 0.80)
+        reticle_color = (255, 96, 54, 0.92)
 
     # Target-lock reticle circle + 4 cardinal ticks (combined SDF avoids overlap hotspots)
     tick_segs: list[tuple[float, float, float, float]] = []
@@ -876,7 +876,7 @@ def render_clearance_beam(aod: bool) -> Canvas:
                 y4y + (lock_r + 5.0) * sa,
             )
         )
-    hw = 0.8
+    hw = 1.1 if aod else 0.8
     r_pad = lock_r + 6.0
     bbox = (y4x - r_pad, y4y - r_pad, y4x + r_pad, y4y + r_pad)
 
@@ -899,8 +899,8 @@ def render_yavin_prime(aod: bool) -> Canvas:
 
     if aod:
         canvas.draw_circle_fill(cx, cy, float(RP), "#000000")
-        canvas.draw_circle_stroke(cx, cy, float(RP), 2.0, "#8B2420")
-        notch_color = "#681A16"
+        canvas.draw_circle_stroke(cx, cy, float(RP), 2.6, "#D43B32")
+        notch_color = "#B52F28"
     else:
         canvas.draw_circle_fill(cx, cy, float(RP), "#681713")
         canvas.draw_circle_stroke(cx, cy, float(RP), 1.6, "#9C251F")
@@ -944,7 +944,7 @@ def render_yavin_4(aod: bool) -> Canvas:
     r_icon = max(11.0, RO * 0.088)  # 13.904 px
 
     if aod:
-        canvas.draw_circle_stroke(cx, cy, r_icon, 2.0, "#3B8BE0")
+        canvas.draw_circle_stroke(cx, cy, r_icon, 2.6, "#4CA6FF")
     else:
         canvas.draw_circle_fill(cx, cy, r_icon, "#2F8AE6")
         canvas.draw_circle_fill(cx, cy, r_icon * 0.44, "#07090D")
@@ -968,7 +968,7 @@ def render_death_star(aod: bool, dir_tan: float | None = None) -> Canvas:
 
     if aod:
         canvas.draw_circle_fill(cx, cy, r_icon, "#000000")
-        canvas.draw_circle_stroke(cx, cy, r_icon, 1.8, "#E6782A")
+        canvas.draw_circle_stroke(cx, cy, r_icon, 2.4, "#FF943D")
         return canvas
 
     if dir_tan is None:
@@ -1063,7 +1063,7 @@ FONT_VARIANTS: tuple[dict[str, object], ...] = (
         "colon_w": 8,
         "canvas_h": 22,
         "weight": 0.135,
-        "color": "#9E3422",
+        "color": "#E84D2C",
         "glow": None,
         "glow_sigma": 0.0,
     },

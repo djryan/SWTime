@@ -367,7 +367,7 @@ class TestBitmapFontsPreviewAndManifest(unittest.TestCase):
             "bf_clock_active": (42, (0xF5, 0xEB, 0xD8)),
             "bf_clock_aod": (42, (0x9A, 0x94, 0x88)),
             "bf_cd_active": (17, (0xFF, 0x3F, 0x20)),
-            "bf_cd_aod": (17, (0x9E, 0x34, 0x22)),
+            "bf_cd_aod": (17, (0xE8, 0x4D, 0x2C)),
         }
         for prefix, (cap_h, (er, eg, eb)) in variants.items():
             for gname in glyph_names:

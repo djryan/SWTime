@@ -99,10 +99,10 @@
                 <PartDraw name="safe_sector_aod_draw" x="0" y="0" width="408" height="408">
                     <Arc centerX="204" centerY="204" width="316" height="316" startAngle="88" endAngle="164.45" direction="CLOCKWISE">
                         <Transform target="endAngle" value="164.45 + ([MINUTE] &lt; 5 ? (20 - [MINUTE] * 4) : -([MINUTE] - 5) * 1.0007)" />
-                        <Stroke color="#A630BA4A" thickness="1.4" />
+                        <Stroke color="#F238E05C" thickness="2.4" />
                     </Arc>
                     <Line startX="251.97" startY="202.32" endX="361.90" endY="198.49">
-                        <Stroke color="#A630BA4A" thickness="1.4" />
+                        <Stroke color="#F238E05C" thickness="2.4" />
                     </Line>
                 </PartDraw>
             </Group>
@@ -314,7 +314,7 @@
                             <PartText name="slot1_long_text_aod" x="0" y="0" width="408" height="408" alpha="0">
                                 <Variant mode="AMBIENT" target="alpha" value="255" />
                                 <TextCircular centerX="204" centerY="204" width="354" height="354" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
-                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FF867F74">
+                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FFB8AFA2">
                                         <Template>%s · %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
                                 </TextCircular>
@@ -334,7 +334,7 @@
                             <PartText name="slot1_long_notitle_aod" x="0" y="0" width="408" height="408" alpha="0">
                                 <Variant mode="AMBIENT" target="alpha" value="255" />
                                 <TextCircular centerX="204" centerY="204" width="354" height="354" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
-                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FF867F74">
+                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FFB8AFA2">
                                         <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
                                 </TextCircular>
@@ -372,7 +372,7 @@
                             <PartText name="slot1_short_text_aod" x="0" y="0" width="408" height="408" alpha="0">
                                 <Variant mode="AMBIENT" target="alpha" value="255" />
                                 <TextCircular centerX="204" centerY="204" width="354" height="354" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
-                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FF867F74">
+                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FFB8AFA2">
                                         <Template>%s %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
                                 </TextCircular>
@@ -392,7 +392,7 @@
                             <PartText name="slot1_short_notitle_aod" x="0" y="0" width="408" height="408" alpha="0">
                                 <Variant mode="AMBIENT" target="alpha" value="255" />
                                 <TextCircular centerX="204" centerY="204" width="354" height="354" startAngle="-42" endAngle="42" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
-                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FF867F74">
+                                    <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FFB8AFA2">
                                         <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                                     </Font>
                                 </TextCircular>
@@ -464,7 +464,7 @@
                 <PartText name="slot2_short_text_aod" x="6" y="12" width="60" height="26" alpha="0">
                     <Variant mode="AMBIENT" target="alpha" value="255" />
                     <Text align="CENTER" ellipsis="TRUE">
-                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFB8AFA2">
                             <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                         </Font>
                     </Text>
@@ -506,7 +506,7 @@
                 <PartText name="slot2_ranged_text_aod" x="6" y="12" width="60" height="26" alpha="0">
                     <Variant mode="AMBIENT" target="alpha" value="255" />
                     <Text align="CENTER" ellipsis="TRUE">
-                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFB8AFA2">
                             <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                         </Font>
                     </Text>
@@ -548,7 +548,7 @@
                 <PartText name="slot2_goal_text_aod" x="6" y="12" width="60" height="26" alpha="0">
                     <Variant mode="AMBIENT" target="alpha" value="255" />
                     <Text align="CENTER" ellipsis="TRUE">
-                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFB8AFA2">
                             <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                         </Font>
                     </Text>
@@ -623,7 +623,7 @@
                 <PartText name="slot3_short_text_aod" x="6" y="12" width="60" height="26" alpha="0">
                     <Variant mode="AMBIENT" target="alpha" value="255" />
                     <Text align="CENTER" ellipsis="TRUE">
-                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFB8AFA2">
                             <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                         </Font>
                     </Text>
@@ -665,7 +665,7 @@
                 <PartText name="slot3_ranged_text_aod" x="6" y="12" width="60" height="26" alpha="0">
                     <Variant mode="AMBIENT" target="alpha" value="255" />
                     <Text align="CENTER" ellipsis="TRUE">
-                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFB8AFA2">
                             <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                         </Font>
                     </Text>
@@ -707,7 +707,7 @@
                 <PartText name="slot3_goal_text_aod" x="6" y="12" width="60" height="26" alpha="0">
                     <Variant mode="AMBIENT" target="alpha" value="255" />
                     <Text align="CENTER" ellipsis="TRUE">
-                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFB8AFA2">
                             <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
                         </Font>
                     </Text>

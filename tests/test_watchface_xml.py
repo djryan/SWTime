@@ -574,8 +574,8 @@ class TestOrbitalCycleAndAodLayers(unittest.TestCase):
                     self.assertAlmostEqual(arc.start_angle, 88.0, places=2)
                     self.assertAlmostEqual(arc.end_angle, expected_aod_end, places=4)
                     self.assertEqual(arc.direction, "CLOCKWISE")
-                    self.assertEqual(arc.stroke_color, "#A630BA4A")
-                    self.assertAlmostEqual(arc.stroke_thickness, 1.4, places=2)
+                    self.assertEqual(arc.stroke_color, "#F238E05C")
+                    self.assertAlmostEqual(arc.stroke_thickness, 2.4, places=2)
 
                     self.assertEqual(len(scene.lines), 1)
                     line = scene.lines[0]
@@ -584,8 +584,8 @@ class TestOrbitalCycleAndAodLayers(unittest.TestCase):
                     self.assertAlmostEqual(line.dial_y1, 202.32, places=1)
                     self.assertAlmostEqual(line.dial_x2, 361.90, places=1)
                     self.assertAlmostEqual(line.dial_y2, 198.49, places=1)
-                    self.assertEqual(line.stroke_color, "#A630BA4A")
-                    self.assertAlmostEqual(line.stroke_thickness, 1.4, places=2)
+                    self.assertEqual(line.stroke_color, "#F238E05C")
+                    self.assertAlmostEqual(line.stroke_thickness, 2.4, places=2)
                 else:
                     self.assertEqual(scene.arcs, [])
                     self.assertEqual(scene.lines, [])
