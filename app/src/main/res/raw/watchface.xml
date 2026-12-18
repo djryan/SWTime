@@ -259,5 +259,477 @@
                 </PartText>
             </Group>
         </Group>
+
+        <!-- Layer 8: Diegetic Telemetry Slots (3 Configurable Wear OS ComplicationSlots) -->
+        <!-- Slot 1: Top Bezel Arc (recessed into -142..-38 deg trig / -52..+52 deg WFF notch) -->
+        <ComplicationSlot
+            slotId="1"
+            name="slot_top_bezel"
+            displayName="@string/slot_top_bezel_name"
+            x="0"
+            y="0"
+            width="408"
+            height="408"
+            supportedTypes="LONG_TEXT SHORT_TEXT MONOCHROMATIC_IMAGE EMPTY"
+            isCustomizable="TRUE">
+            <BoundingArc
+                centerX="204"
+                centerY="204"
+                width="362"
+                height="362"
+                thickness="28"
+                startAngle="-52"
+                endAngle="52"
+                direction="CLOCKWISE"
+                isRoundEdge="FALSE" />
+            <DefaultProviderPolicy
+                defaultSystemProvider="DATE"
+                defaultSystemProviderType="SHORT_TEXT" />
+
+            <Complication type="LONG_TEXT">
+                <PartDraw name="slot1_long_inner_arc" x="0" y="0" width="408" height="408">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Arc centerX="204" centerY="204" width="338" height="338" startAngle="-50" endAngle="50" direction="CLOCKWISE">
+                        <Stroke color="#5CAF9476" thickness="1.1" />
+                    </Arc>
+                </PartDraw>
+                <PartImage name="slot1_long_icon" x="68" y="68" width="16" height="16" tintColor="#FFF0802A">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+                <Condition>
+                    <Expressions>
+                        <Expression name="slot1_long_has_title"><![CDATA[[COMPLICATION.TITLE] != null && [COMPLICATION.TITLE] != ""]]></Expression>
+                    </Expressions>
+                    <Compare expression="slot1_long_has_title">
+                        <Group name="slot1_long_title_and_text" x="0" y="0" width="408" height="408">
+                            <PartText name="slot1_long_text_active" x="0" y="0" width="408" height="408">
+                                <Variant mode="AMBIENT" target="alpha" value="0" />
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-38" endAngle="50" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#FFEDE0C8">
+                                        <Template>%s · %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                                    </Font>
+                                </TextCircular>
+                            </PartText>
+                            <PartText name="slot1_long_text_aod" x="0" y="0" width="408" height="408" alpha="0">
+                                <Variant mode="AMBIENT" target="alpha" value="255" />
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-48" endAngle="48" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#FF867F74">
+                                        <Template>%s · %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                                    </Font>
+                                </TextCircular>
+                            </PartText>
+                        </Group>
+                    </Compare>
+                    <Default>
+                        <Group name="slot1_long_text_only" x="0" y="0" width="408" height="408">
+                            <PartText name="slot1_long_notitle_active" x="0" y="0" width="408" height="408">
+                                <Variant mode="AMBIENT" target="alpha" value="0" />
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-38" endAngle="50" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#FFEDE0C8">
+                                        <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                                    </Font>
+                                </TextCircular>
+                            </PartText>
+                            <PartText name="slot1_long_notitle_aod" x="0" y="0" width="408" height="408" alpha="0">
+                                <Variant mode="AMBIENT" target="alpha" value="255" />
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-48" endAngle="48" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#FF867F74">
+                                        <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                                    </Font>
+                                </TextCircular>
+                            </PartText>
+                        </Group>
+                    </Default>
+                </Condition>
+            </Complication>
+
+            <Complication type="SHORT_TEXT">
+                <PartDraw name="slot1_short_inner_arc" x="0" y="0" width="408" height="408">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Arc centerX="204" centerY="204" width="338" height="338" startAngle="-50" endAngle="50" direction="CLOCKWISE">
+                        <Stroke color="#5CAF9476" thickness="1.1" />
+                    </Arc>
+                </PartDraw>
+                <PartImage name="slot1_short_icon" x="68" y="68" width="16" height="16" tintColor="#FFF0802A">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+                <Condition>
+                    <Expressions>
+                        <Expression name="slot1_short_has_title"><![CDATA[[COMPLICATION.TITLE] != null && [COMPLICATION.TITLE] != ""]]></Expression>
+                    </Expressions>
+                    <Compare expression="slot1_short_has_title">
+                        <Group name="slot1_short_title_and_text" x="0" y="0" width="408" height="408">
+                            <PartText name="slot1_short_text_active" x="0" y="0" width="408" height="408">
+                                <Variant mode="AMBIENT" target="alpha" value="0" />
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-46" endAngle="46" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FFEDE0C8">
+                                        <Template>%s %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                                    </Font>
+                                </TextCircular>
+                            </PartText>
+                            <PartText name="slot1_short_text_aod" x="0" y="0" width="408" height="408" alpha="0">
+                                <Variant mode="AMBIENT" target="alpha" value="255" />
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-48" endAngle="48" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FF867F74">
+                                        <Template>%s %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                                    </Font>
+                                </TextCircular>
+                            </PartText>
+                        </Group>
+                    </Compare>
+                    <Default>
+                        <Group name="slot1_short_text_only" x="0" y="0" width="408" height="408">
+                            <PartText name="slot1_short_notitle_active" x="0" y="0" width="408" height="408">
+                                <Variant mode="AMBIENT" target="alpha" value="0" />
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-46" endAngle="46" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FFEDE0C8">
+                                        <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                                    </Font>
+                                </TextCircular>
+                            </PartText>
+                            <PartText name="slot1_short_notitle_aod" x="0" y="0" width="408" height="408" alpha="0">
+                                <Variant mode="AMBIENT" target="alpha" value="255" />
+                                <TextCircular centerX="204" centerY="204" width="362" height="362" startAngle="-48" endAngle="48" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
+                                    <Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FF867F74">
+                                        <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                                    </Font>
+                                </TextCircular>
+                            </PartText>
+                        </Group>
+                    </Default>
+                </Condition>
+            </Complication>
+
+            <Complication type="MONOCHROMATIC_IMAGE">
+                <PartDraw name="slot1_mono_inner_arc" x="0" y="0" width="408" height="408">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Arc centerX="204" centerY="204" width="338" height="338" startAngle="-50" endAngle="50" direction="CLOCKWISE">
+                        <Stroke color="#5CAF9476" thickness="1.1" />
+                    </Arc>
+                </PartDraw>
+                <PartImage name="slot1_mono_icon" x="194" y="13" width="20" height="20" tintColor="#FFF0802A">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+            </Complication>
+
+            <Complication type="EMPTY" />
+        </ComplicationSlot>
+
+        <!-- Slot 2: Upper-Left Flank (72x50 bay centered at 84, 151; default WATCH_BATTERY) -->
+        <ComplicationSlot
+            slotId="2"
+            name="slot_upper_left_flank"
+            displayName="@string/slot_upper_left_flank_name"
+            x="48"
+            y="126"
+            width="72"
+            height="50"
+            supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS MONOCHROMATIC_IMAGE EMPTY"
+            isCustomizable="TRUE">
+            <BoundingBox x="0" y="0" width="72" height="50" />
+            <DefaultProviderPolicy
+                defaultSystemProvider="WATCH_BATTERY"
+                defaultSystemProviderType="RANGED_VALUE" />
+
+            <Complication type="SHORT_TEXT">
+                <PartDraw name="slot2_short_bracket" x="0" y="0" width="72" height="50">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Line startX="2" startY="4" endX="2" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="2" startY="4" endX="9" endY="4">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="2" startY="46" endX="9" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                </PartDraw>
+                <PartImage name="slot2_short_icon" x="28" y="2" width="16" height="16" tintColor="#FFD89B5E">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+                <PartText name="slot2_short_text_active" x="6" y="19" width="60" height="22">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFEFE2CC">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+                <PartText name="slot2_short_text_aod" x="6" y="14" width="60" height="22" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="255" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+
+            <Complication type="RANGED_VALUE">
+                <PartDraw name="slot2_ranged_chrome" x="0" y="0" width="72" height="50">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Line startX="2" startY="4" endX="2" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="2" startY="4" endX="9" endY="4">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="2" startY="46" endX="9" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Rectangle x="9" y="44" width="54" height="4">
+                        <Fill color="#38B4916E" />
+                    </Rectangle>
+                    <Rectangle x="9" y="44" width="54" height="4">
+                        <Transform target="width" value="[COMPLICATION.RANGED_VALUE_MAX] &gt; [COMPLICATION.RANGED_VALUE_MIN] ? 54 * clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]), 0, 1) : 0" />
+                        <Fill color="#FFF0802A" />
+                    </Rectangle>
+                </PartDraw>
+                <PartImage name="slot2_ranged_icon" x="28" y="2" width="16" height="16" tintColor="#FFD89B5E">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+                <PartText name="slot2_ranged_text_active" x="6" y="19" width="60" height="22">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFEFE2CC">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+                <PartText name="slot2_ranged_text_aod" x="6" y="14" width="60" height="22" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="255" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+
+            <Complication type="GOAL_PROGRESS">
+                <PartDraw name="slot2_goal_chrome" x="0" y="0" width="72" height="50">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Line startX="2" startY="4" endX="2" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="2" startY="4" endX="9" endY="4">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="2" startY="46" endX="9" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Rectangle x="9" y="44" width="54" height="4">
+                        <Fill color="#38B4916E" />
+                    </Rectangle>
+                    <Rectangle x="9" y="44" width="54" height="4">
+                        <Transform target="width" value="[COMPLICATION.GOAL_PROGRESS_TARGET_VALUE] &gt; 0 ? 54 * clamp([COMPLICATION.GOAL_PROGRESS_VALUE] / [COMPLICATION.GOAL_PROGRESS_TARGET_VALUE], 0, 1) : 0" />
+                        <Fill color="#FFF0802A" />
+                    </Rectangle>
+                </PartDraw>
+                <PartImage name="slot2_goal_icon" x="28" y="2" width="16" height="16" tintColor="#FFD89B5E">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+                <PartText name="slot2_goal_text_active" x="6" y="19" width="60" height="22">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFEFE2CC">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+                <PartText name="slot2_goal_text_aod" x="6" y="14" width="60" height="22" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="255" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+
+            <Complication type="MONOCHROMATIC_IMAGE">
+                <PartDraw name="slot2_mono_bracket" x="0" y="0" width="72" height="50">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Line startX="2" startY="4" endX="2" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="2" startY="4" endX="9" endY="4">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="2" startY="46" endX="9" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                </PartDraw>
+                <PartImage name="slot2_mono_icon" x="24" y="13" width="24" height="24" tintColor="#FFD89B5E">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+            </Complication>
+
+            <Complication type="EMPTY" />
+        </ComplicationSlot>
+
+        <!-- Slot 3: Upper-Right Flank (72x50 bay centered at 324, 151; default STEP_COUNT) -->
+        <ComplicationSlot
+            slotId="3"
+            name="slot_upper_right_flank"
+            displayName="@string/slot_upper_right_flank_name"
+            x="288"
+            y="126"
+            width="72"
+            height="50"
+            supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS MONOCHROMATIC_IMAGE EMPTY"
+            isCustomizable="TRUE">
+            <BoundingBox x="0" y="0" width="72" height="50" />
+            <DefaultProviderPolicy
+                defaultSystemProvider="STEP_COUNT"
+                defaultSystemProviderType="SHORT_TEXT" />
+
+            <Complication type="SHORT_TEXT">
+                <PartDraw name="slot3_short_bracket" x="0" y="0" width="72" height="50">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Line startX="70" startY="4" endX="70" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="63" startY="4" endX="70" endY="4">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="63" startY="46" endX="70" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                </PartDraw>
+                <PartImage name="slot3_short_icon" x="28" y="2" width="16" height="16" tintColor="#FFD89B5E">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+                <PartText name="slot3_short_text_active" x="6" y="19" width="60" height="22">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFEFE2CC">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+                <PartText name="slot3_short_text_aod" x="6" y="14" width="60" height="22" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="255" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+
+            <Complication type="RANGED_VALUE">
+                <PartDraw name="slot3_ranged_chrome" x="0" y="0" width="72" height="50">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Line startX="70" startY="4" endX="70" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="63" startY="4" endX="70" endY="4">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="63" startY="46" endX="70" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Rectangle x="9" y="44" width="54" height="4">
+                        <Fill color="#38B4916E" />
+                    </Rectangle>
+                    <Rectangle x="9" y="44" width="54" height="4">
+                        <Transform target="width" value="[COMPLICATION.RANGED_VALUE_MAX] &gt; [COMPLICATION.RANGED_VALUE_MIN] ? 54 * clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]), 0, 1) : 0" />
+                        <Fill color="#FF30BA4A" />
+                    </Rectangle>
+                </PartDraw>
+                <PartImage name="slot3_ranged_icon" x="28" y="2" width="16" height="16" tintColor="#FFD89B5E">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+                <PartText name="slot3_ranged_text_active" x="6" y="19" width="60" height="22">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFEFE2CC">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+                <PartText name="slot3_ranged_text_aod" x="6" y="14" width="60" height="22" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="255" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+
+            <Complication type="GOAL_PROGRESS">
+                <PartDraw name="slot3_goal_chrome" x="0" y="0" width="72" height="50">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Line startX="70" startY="4" endX="70" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="63" startY="4" endX="70" endY="4">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="63" startY="46" endX="70" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Rectangle x="9" y="44" width="54" height="4">
+                        <Fill color="#38B4916E" />
+                    </Rectangle>
+                    <Rectangle x="9" y="44" width="54" height="4">
+                        <Transform target="width" value="[COMPLICATION.GOAL_PROGRESS_TARGET_VALUE] &gt; 0 ? 54 * clamp([COMPLICATION.GOAL_PROGRESS_VALUE] / [COMPLICATION.GOAL_PROGRESS_TARGET_VALUE], 0, 1) : 0" />
+                        <Fill color="#FF30BA4A" />
+                    </Rectangle>
+                </PartDraw>
+                <PartImage name="slot3_goal_icon" x="28" y="2" width="16" height="16" tintColor="#FFD89B5E">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+                <PartText name="slot3_goal_text_active" x="6" y="19" width="60" height="22">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFEFE2CC">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+                <PartText name="slot3_goal_text_aod" x="6" y="14" width="60" height="22" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="255" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FF847D72">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+
+            <Complication type="MONOCHROMATIC_IMAGE">
+                <PartDraw name="slot3_mono_bracket" x="0" y="0" width="72" height="50">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Line startX="70" startY="4" endX="70" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="63" startY="4" endX="70" endY="4">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                    <Line startX="63" startY="46" endX="70" endY="46">
+                        <Stroke color="#73B4916E" thickness="1.3" />
+                    </Line>
+                </PartDraw>
+                <PartImage name="slot3_mono_icon" x="24" y="13" width="24" height="24" tintColor="#FFD89B5E">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+            </Complication>
+
+            <Complication type="EMPTY" />
+        </ComplicationSlot>
     </Scene>
 </WatchFace>

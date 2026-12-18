@@ -475,7 +475,7 @@ class TestWatchFaceRootAndBitmapFonts(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.root = ET.parse(WATCHFACE_XML).getroot()
 
-    def test_root_watchface_scene_and_no_complication_slots_yet(self) -> None:
+    def test_root_watchface_scene_and_three_complication_slots(self) -> None:
         self.assertEqual(self.root.tag, "WatchFace")
         self.assertEqual(self.root.attrib.get("width"), "408")
         self.assertEqual(self.root.attrib.get("height"), "408")
@@ -492,8 +492,9 @@ class TestWatchFaceRootAndBitmapFonts(unittest.TestCase):
         assert scene is not None
         self.assertEqual((scene.attrib.get("backgroundColor") or "").upper(), "#FF000000")
 
-        # Ticket 04 owns Layer 8 ComplicationSlots
-        self.assertEqual(self.root.findall(".//ComplicationSlot"), [])
+        # Layer 8 declares all 3 Telemetry Slot <ComplicationSlot> elements (slotIds 1, 2, 3)
+        slots = self.root.findall(".//ComplicationSlot")
+        self.assertEqual([s.attrib.get("slotId") for s in slots], ["1", "2", "3"])
 
     def test_all_four_bitmap_fonts_declared_with_exact_glyph_dimensions(self) -> None:
         bf_container = self.root.find("BitmapFonts")
@@ -551,6 +552,11 @@ class TestWffSchemaAndResourceHygiene(unittest.TestCase):
         all_res_els = [el for el in self.root.iter() if "resource" in el.attrib]
         self.assertGreaterEqual(len(all_res_els), 60, "Expected 44 glyphs + 16 scene/actor images")
 
+        comp_images = {
+            img for comp in self.root.findall(".//Complication") for img in comp.findall(".//Image")
+        }
+        dynamic_re = re.compile(r"^\[COMPLICATION\.[A-Z0-9_]+\]$")
+
         for el in all_res_els:
             self.assertIn(
                 el.tag,
@@ -558,6 +564,19 @@ class TestWffSchemaAndResourceHygiene(unittest.TestCase):
                 f"resource attribute only valid on <Image>/<Character>, found on <{el.tag}>",
             )
             res = el.attrib["resource"]
+            if res.startswith("[") and res.endswith("]"):
+                self.assertRegex(
+                    res,
+                    dynamic_re,
+                    f"Dynamic resource binding must match [COMPLICATION.*]: {res}",
+                )
+                self.assertEqual(el.tag, "Image", f"Dynamic binding only valid on <Image>: {res}")
+                self.assertIn(
+                    el,
+                    comp_images,
+                    f"Dynamic complication binding {res} must reside inside <Complication>",
+                )
+                continue
             self.assertFalse(res.startswith("@drawable/"), f"Must not use @drawable/: {res}")
             self.assertFalse(res.endswith(".png"), f"Must not include .png extension: {res}")
             png_path = DRAWABLE_DIR / f"{res}.png"
@@ -568,11 +587,15 @@ class TestWffSchemaAndResourceHygiene(unittest.TestCase):
             img = part_img.find("Image")
             self.assertIsNotNone(img, "<PartImage> must contain an <Image> child")
             assert img is not None
-            png_w, png_h = png_dimensions(DRAWABLE_DIR / f"{img.attrib['resource']}.png")
+            res = img.attrib["resource"]
+            if res.startswith("[") and res.endswith("]"):
+                self.assertRegex(res, dynamic_re)
+                continue
+            png_w, png_h = png_dimensions(DRAWABLE_DIR / f"{res}.png")
             self.assertEqual(
                 (int(part_img.attrib["width"]), int(part_img.attrib["height"])),
                 (png_w, png_h),
-                f"<PartImage {part_img.attrib.get('name')}> size must match {img.attrib['resource']}.png",
+                f"<PartImage {part_img.attrib.get('name')}> size must match {res}.png",
             )
 
     def test_wff_v2_tag_and_attribute_constraints(self) -> None:
