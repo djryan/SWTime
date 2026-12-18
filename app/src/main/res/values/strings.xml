@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Death Star Countdown</string>
+    <string name="slot_top_bezel_name">Top Bezel Arc</string>
+    <string name="slot_upper_left_flank_name">Upper-Left Flank</string>
+    <string name="slot_upper_right_flank_name">Upper-Right Flank</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WatchFace width="408" height="408" clipShape="CIRCLE">
+    <Metadata key="CLOCK_TYPE" value="DIGITAL" />
+    <Scene backgroundColor="#FF000000" />
+</WatchFace>
