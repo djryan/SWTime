@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<!--
+  THROWAWAY UI PROTOTYPE — DO NOT PROMOTE TO PRODUCTION
+  Three structurally distinct variants of the Pixel Watch 3 (41mm, 408x408px)
+  Death Star Countdown Watch Face, switchable via ?variant=A|B|C, to validate
+  layout, legibility, orbital tangent geometry, At a Glance fit, and AOD OPR.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROTOTYPE — Death Star Countdown Watch Face (Pixel Watch 3 41mm)</title>
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --panel: #151921;
+      --border: #262d3a;
+      --text: #e6ebf2;
+      --muted: #8b95a6;
+      --accent: #f0802a;
+      --danger: #e83b30;
+      --ok: #30ba4a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 30% 20%, #171c26 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 20px 92px;
+    }
+    .proto-banner {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(240, 128, 42, 0.1);
+      border: 1px solid rgba(240, 128, 42, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .stage {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      align-items: flex-start;
+      justify-content: center;
+      max-width: 1040px;
+      width: 100%;
+    }
+    /* Pixel Watch 3 41mm Physical Bezel Mockup */
+    .watch-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .watch-hardware {
+      position: relative;
+      width: 452px;
+      height: 452px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 24%, #2b303a 0%, #111318 55%, #07080a 100%);
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.78),
+        inset 0 2px 3px rgba(255, 255, 255, 0.16),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Physical crown button on right (3 o'clock) */
+    .watch-hardware::after {
+      content: "";
+      position: absolute;
+      right: -11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 48px;
+      border-radius: 3px 6px 6px 3px;
+      background: linear-gradient(180deg, #3a404c 0%, #1c2028 50%, #2d333e 100%);
+      box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
+    }
+    .watch-screen-frame {
+      width: 408px;
+      height: 408px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #000000;
+      box-shadow: 0 0 0 2px #050608;
+      position: relative;
+    }
+    canvas#watchCanvas {
+      display: block;
+      width: 408px;
+      height: 408px;
+    }
+    .watch-caption {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+    /* Controls & Live State Inspector */
+    .controls {
+      width: 390px;
+      max-width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+    .controls h2 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .variant-desc {
+      margin: 4px 0 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .state-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #0d1016;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .state-item .label {
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .state-item .val {
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--text);
+    }
+    .opr-ok { color: var(--ok) !important; }
+    .opr-warn { color: var(--danger) !important; }
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .group-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button.ctrl {
+      background: #1d2330;
+      color: var(--text);
+      border: 1px solid #2e3748;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    button.ctrl:hover { background: #262f40; }
+    button.ctrl.active {
+      background: rgba(240, 128, 42, 0.2);
+      border-color: var(--accent);
+      color: #ffd3ad;
+    }
+    select.ctrl {
+      background: #1d2330;
+      color: var(--text);
+      border: 1px solid #2e3748;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      width: 100%;
+    }
+    /* Floating Bottom-Center Prototype Switcher Bar (per UI.md) */
+    .proto-switcher {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f4f6fa;
+      color: #11151d;
+      border-radius: 999px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.15);
+      z-index: 1000;
+      font-size: 13px;
+      font-weight: 700;
+      user-select: none;
+    }
+    .proto-switcher button {
+      background: #11151d;
+      color: #f4f6fa;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .proto-switcher button:hover { background: #2a3345; }
+    .proto-switcher .v-label {
+      min-width: 230px;
+      text-align: center;
+      letter-spacing: 0.01em;
+    }
+    .proto-switcher .v-hint {
+      font-size: 10px;
+      font-weight: 500;
+      color: #556072;
+      margin-left: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="proto-banner">Throwaway UI Prototype · Pixel Watch 3 (41mm · 408×408px OLED)</div>
+
+  <div class="stage">
+    <div class="watch-column">
+      <div class="watch-hardware">
+        <div class="watch-screen-frame">
+          <canvas id="watchCanvas" width="408" height="408"></canvas>
+        </div>
+      </div>
+      <div class="watch-caption">
+        1:1 Pixel Scale (408×408px) · Use <strong>← / →</strong> keys or bottom switcher to compare variants
+      </div>
+    </div>
+
+    <div class="controls">
+      <div>
+        <h2 id="variantHeading">Variant A</h2>
+        <p class="variant-desc" id="variantDesc"></p>
+      </div>
+
+      <div class="state-grid">
+        <div class="state-item">
+          <div class="label">Simulated Time</div>
+          <div class="val" id="stTime">2:24:15</div>
+        </div>
+        <div class="state-item">
+          <div class="label">Countdown Readout</div>
+          <div class="val" id="stCountdown">00:35:44</div>
+        </div>
+        <div class="state-item">
+          <div class="label">Orbital Phase</div>
+          <div class="val" id="stPhase">Circumnavigation</div>
+        </div>
+        <div class="state-item">
+          <div class="label">Measured OPR (AOD ≤ 15%)</div>
+          <div class="val" id="stOpr">--%</div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-label">
+          <span>Orbital Cycle Scrubber (:00 → :59)</span>
+          <span id="scrubReadout">24m 15s</span>
+        </div>
+        <input id="timeScrub" type="range" min="0" max="3599" value="1455" />
+        <div class="btn-row">
+          <button class="ctrl" data-jump="120">:02 Occluded</button>
+          <button class="ctrl" data-jump="1200">:20 Early</button>
+          <button class="ctrl" data-jump="2520">:42 Mid</button>
+          <button class="ctrl" data-jump="3510">:58 Sliver</button>
+          <button class="ctrl" data-jump="3555">:59 Lock</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-label"><span>Playback & Display Mode</span></div>
+        <div class="btn-row">
+          <button class="ctrl active" id="btnPlay">Pause</button>
+          <button class="ctrl active" data-speed="1">1×</button>
+          <button class="ctrl" data-speed="30">30×</button>
+          <button class="ctrl" data-speed="120">120×</button>
+          <button class="ctrl" id="btnAod">AOD: OFF</button>
+          <button class="ctrl" id="btn24h">12h</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-label"><span>Top Bezel Arc Telemetry Slot (LONG_TEXT / At a Glance)</span></div>
+        <select id="selTopSlot" class="ctrl">
+          <option value="aag_cal">At a Glance — 3:00 PM · Design Review</option>
+          <option value="aag_wx">At a Glance — 68° · Mostly Sunny</option>
+          <option value="date" selected>Default — FRI DEC 18</option>
+          <option value="empty">EMPTY (Hidden)</option>
+        </select>
+      </div>
+
+      <div class="group">
+        <div class="group-label"><span>Upper Flank Bays (Battery & Steps)</span></div>
+        <div class="btn-row">
+          <button class="ctrl active" id="btnFlanksPop">Populated (84% · 6.4k)</button>
+          <button class="ctrl" id="btnFlanksEmpty">EMPTY (Hidden)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixed Floating Bottom-Center Switcher Bar -->
+  <div class="proto-switcher" role="region" aria-label="Prototype Variant Switcher">
+    <button id="prevVariant" title="Previous variant (Left Arrow)">←</button>
+    <div class="v-label" id="switcherLabel">A (Classic Rebel Table)</div>
+    <button id="nextVariant" title="Next variant (Right Arrow)">→</button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // VARIANT DEFINITIONS (Structurally distinct layouts, not color tweaks)
+    // =========================================================================
+    const VARIANTS = [
+      {
+        key: 'A',
+        name: 'Classic Rebel Table',
+        desc: 'Faithful MgngnzNEXzM proportions: Yavin Prime dead-center, solid translucent red Firing Wedge & emerald Safe Sector, crimson crenellated outer ring with recessed top notch, stacked Primary Clock + Overbridge Countdown, and bracketed upper-flank arc gauges.'
+      },
+      {
+        key: 'B',
+        name: 'Overbridge Tactical Split',
+        desc: 'Shifts the orbital dome downward beneath a crisp horizontal tactical horizon rail, creating a dedicated Overbridge upper command deck with a giant hero Primary Clock, framed Countdown bar, and linear bar-gauge flank readouts.'
+      },
+      {
+        key: 'C',
+        name: 'Luminous CRT Hybrid',
+        desc: 'Centered Yavin Prime fused with Display 2 Overbridge CRT aesthetics: cyan + deep-space star grid in the upper field, luminous outlined gradient wedges (low active pixel power), and slim bezel-hugging rim-arc flank gauges.'
+      }
+    ];
+
+    // =========================================================================
+    // PROTOTYPE IN-MEMORY STATE
+    // =========================================================================
+    const state = {
+      variant: 'A',
+      hour24: 14,          // 2:xx PM
+      secInHour: 1455,     // 24m 15s
+      playing: true,
+      speed: 1,
+      aod: false,
+      is24h: false,
+      topSlot: 'date',     // 'date' | 'aag_cal' | 'aag_wx' | 'empty'
+      flanksEmpty: false,
+      batteryPct: 84,
+      steps: 6420,
+      stepsGoal: 10000
+    };
+
+    // Read initial ?variant= param
+    function initVariantFromUrl() {
+      const p = new URLSearchParams(window.location.search).get('variant');
+      if (p && VARIANTS.some(v => v.key === p.toUpperCase())) {
+        state.variant = p.toUpperCase();
+      }
+    }
+
+    function setVariant(key) {
+      state.variant = key;
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('variant', key);
+        window.history.replaceState({}, '', url.toString());
+      } catch (_) {}
+      syncUiMeta();
+      render();
+    }
+
+    function cycleVariant(dir) {
+      const idx = VARIANTS.findIndex(v => v.key === state.variant);
+      const next = (idx + dir + VARIANTS.length) % VARIANTS.length;
+      setVariant(VARIANTS[next].key);
+    }
+
+    // =========================================================================
+    // 1977 OVERBRIDGE FORWARD-SLANTED SLASHED-ZERO (Ø) VECTOR NUMERAL RENDERER
+    // Authentic blocky segmented Arabic numerals with ~15° slant & diagonal 0 slash
+    // =========================================================================
+    const SEGMENTS = {
+      '0': ['a','b','c','d','e','f','slash'],
+      '1': ['b','c'],
+      '2': ['a','b','g','e','d'],
+      '3': ['a','b','g','c','d'],
+      '4': ['f','g','b','c'],
+      '5': ['a','f','g','c','d'],
+      '6': ['a','f','g','e','c','d'],
+      '7': ['a','b','c'],
+      '8': ['a','b','c','d','e','f','g'],
+      '9': ['a','b','c','d','f','g']
+    };
+
+    function measureSlantedText(str, h) {
+      const w = h * 0.54;
+      const gap = h * 0.14;
+      const colonW = h * 0.24;
+      let total = 0;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        total += (ch === ':' ? colonW : w);
+        if (i < str.length - 1) total += gap;
+      }
+      return total;
+    }
+
+    function drawSlantedDigits(ctx, str, cx, cy, h, color, opts = {}) {
+      const slant = opts.slant ?? -0.24; // ~14° forward italic slant
+      const strokeW = Math.max(1.6, h * (opts.weight ?? 0.135));
+      const w = h * 0.54;
+      const gap = h * 0.14;
+      const colonW = h * 0.24;
+      const totalW = measureSlantedText(str, h);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.transform(1, 0, slant, 1, 0, 0);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = strokeW;
+      ctx.lineCap = 'square';
+      ctx.lineJoin = 'miter';
+      if (opts.glow && !state.aod) {
+        ctx.shadowColor = opts.glow;
+        ctx.shadowBlur = opts.glowBlur ?? 8;
+      }
+
+      let x = -totalW / 2;
+      const top = -h / 2;
+      const mid = 0;
+      const bot = h / 2;
+      const pad = strokeW * 0.55;
+
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (ch === ':') {
+          const r = strokeW * 0.62;
+          ctx.beginPath();
+          ctx.rect(x + colonW / 2 - r, top + h * 0.27 - r, r * 2, r * 2);
+          ctx.rect(x + colonW / 2 - r, top + h * 0.73 - r, r * 2, r * 2);
+          ctx.fill();
+          x += colonW + gap;
+          continue;
+        }
+        const segs = SEGMENTS[ch] || [];
+        const l = x + pad;
+        const r = x + w - pad;
+        const t = top + pad;
+        const b = bot - pad;
+
+        ctx.beginPath();
+        if (segs.includes('a')) { ctx.moveTo(l, t); ctx.lineTo(r, t); }
+        if (segs.includes('b')) { ctx.moveTo(r, t); ctx.lineTo(r, mid); }
+        if (segs.includes('c')) { ctx.moveTo(r, mid); ctx.lineTo(r, b); }
+        if (segs.includes('d')) { ctx.moveTo(l, b); ctx.lineTo(r, b); }
+        if (segs.includes('e')) { ctx.moveTo(l, mid); ctx.lineTo(l, b); }
+        if (segs.includes('f')) { ctx.moveTo(l, t); ctx.lineTo(l, mid); }
+        if (segs.includes('g')) { ctx.moveTo(l, mid); ctx.lineTo(r, mid); }
+        ctx.stroke();
+
+        // Distinctive 1977 Overbridge diagonal slash inside '0'
+        if (segs.includes('slash')) {
+          ctx.save();
+          ctx.lineWidth = Math.max(1.2, strokeW * 0.75);
+          ctx.beginPath();
+          ctx.moveTo(l + strokeW * 0.35, b - strokeW * 0.35);
+          ctx.lineTo(r - strokeW * 0.35, t + strokeW * 0.35);
+          ctx.stroke();
+          ctx.restore();
+        }
+        x += w + gap;
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // ORBITAL TIME & EXACT TANGENT-OCCLUSION GEOMETRY
+    // =========================================================================
+    function getCycleState() {
+      const m = Math.floor(state.secInHour / 60);
+      const s = Math.floor(state.secInHour % 60);
+      // 1-minute orbital steps during :00-:58 (per locked ticket 03 battery discipline)
+      let phase = 'Circumnavigation';
+      let tSweep = 0; // 0 = emergence (:05), 1 = razor sliver (:58)
+      if (m < 5) {
+        phase = 'Occluded Approach';
+        tSweep = -1 + m / 5; // [-1, 0)
+      } else if (m === 59) {
+        phase = 'Clearance Lock';
+        tSweep = 1;
+      } else {
+        phase = 'Circumnavigation';
+        tSweep = (m - 5) / 53; // 0 at :05 -> 1 at :58
+      }
+
+      const remM = 59 - m;
+      const remS = 59 - s;
+      const pad2 = n => String(n).padStart(2, '0');
+      const countdownActive = `00:${pad2(remM)}:${pad2(remS)}`;
+      const countdownAod = `00:${pad2(remM)}`;
+
+      let hDisp = state.is24h ? pad2(state.hour24) : String((state.hour24 % 12) || 12);
+      const clockStr = `${hDisp}:${pad2(m)}`;
+
+      return { m, s, phase, tSweep, countdownActive, countdownAod, clockStr };
+    }
+
+    // Intersect ray (P + t * dir) with circle centered at (cx, cy) of radius R
+    function rayCircleHit(px, py, dx, dy, cx, cy, R) {
+      const ox = px - cx;
+      const oy = py - cy;
+      const b = 2 * (ox * dx + oy * dy);
+      const c = ox * ox + oy * oy - R * R;
+      const disc = Math.max(0, b * b - 4 * c);
+      const t = (-b + Math.sqrt(disc)) / 2;
+      return { x: px + dx * t, y: py + dy * t, angle: Math.atan2(py + dy * t - cy, px + dx * t - cx) };
+    }
+
+    function computeOrbitalGeometry(cx, cy, Rp, Ro, cyc) {
+      const rDs = Rp * 1.42;
+      const rY4 = Ro * 0.785;
+      const aY4 = (20 * Math.PI) / 180; // ~3:40 o'clock (lower-right)
+      const y4 = { x: cx + rY4 * Math.cos(aY4), y: cy + rY4 * Math.sin(aY4), a: aY4 };
+
+      // Exact Death Star clearance angle where tangent grazes bottom of Yavin Prime straight into Yavin 4
+      const deltaDs = Math.acos(Rp / rDs);
+      const deltaY4 = Math.acos(Rp / rY4);
+      const aTangentClear = aY4 + deltaY4;
+      const aDsClear = aTangentClear + deltaDs;
+
+      // Start & emergence angles (counter-clockwise = decreasing angle in screen coords)
+      const aDsStart = (212 * Math.PI) / 180;  // :00 (upper-left behind limb)
+      const aDsEmerge = (192 * Math.PI) / 180; // :05 (firing wedge begins)
+      const aDsSliver = aDsClear + (6.5 * Math.PI) / 180; // :58 (razor green sliver right below Yavin 4)
+
+      let aDs;
+      if (cyc.phase === 'Occluded Approach') {
+        const u = cyc.m / 5;
+        aDs = aDsStart + (aDsEmerge - aDsStart) * u;
+      } else if (cyc.phase === 'Clearance Lock') {
+        aDs = aDsClear;
+      } else {
+        aDs = aDsEmerge + (aDsSliver - aDsEmerge) * cyc.tSweep;
+      }
+
+      const ds = { x: cx + rDs * Math.cos(aDs), y: cy + rDs * Math.sin(aDs), a: aDs };
+      const aTan = aDs - deltaDs;
+      const tanPt = { x: cx + Rp * Math.cos(aTan), y: cy + Rp * Math.sin(aTan), a: aTan };
+
+      // Outward tangent ray direction from DS through tanPt
+      const dirTan = aTan - Math.PI / 2;
+      const dxT = Math.cos(dirTan);
+      const dyT = Math.sin(dirTan);
+      const tanOuter = rayCircleHit(ds.x, ds.y, dxT, dyT, cx, cy, Ro);
+
+      // Clockwise edge of the ~44° red Firing Wedge from DS
+      const wedgeSpread = (44 * Math.PI) / 180;
+      const dirLeft = dirTan + wedgeSpread;
+      const leftOuter = rayCircleHit(ds.x, ds.y, Math.cos(dirLeft), Math.sin(dirLeft), cx, cy, Ro);
+
+      // Fixed upper-right boundary of the Safe Sector (enclosing Yavin 4 just above ~3:00)
+      const aSafeTop = (-2 * Math.PI) / 180;
+
+      return { cx, cy, Rp, Ro, rDs, y4, ds, tanPt, tanOuter, leftOuter, dirTan, aSafeTop };
+    }
+
+    // =========================================================================
+    // SHARED DRAWING HELPERS (Crenellated Border, Curved Top Arc, Orbital Actors)
+    // =========================================================================
+    // Authentic asymmetric dark-crimson crenellated border with wide recessed top notch (-142° to -38° / ~10:15 -> ~1:45)
+    const CRENELLATION_BLOCKS = [
+      // Angles in degrees (0 = 3:00, -90 = 12:00, 90 = 6:00, 180 = 9:00)
+      [-34, -24, 186, 198], [-21, -8, 182, 198],
+      [-5, 4, 189, 198], [7, 22, 183, 198], [25, 34, 187, 198],
+      [37, 52, 182, 198], [55, 63, 190, 198], [66, 84, 184, 198],
+      [87, 94, 189, 198], [97, 115, 182, 198], [118, 127, 188, 198],
+      [130, 146, 183, 198], [149, 158, 190, 198], [161, 177, 182, 198],
+      [180, 190, 188, 198], [193, 210, 183, 198], [213, 214, 187, 198]
+    ];
+
+    function drawCrenellatedBorder(ctx, aod, style = 'solid') {
+      const cx = 204, cy = 204;
+      ctx.save();
+      for (const [a1Deg, a2Deg, rIn, rOut] of CRENELLATION_BLOCKS) {
+        const a1 = (a1Deg * Math.PI) / 180;
+        const a2 = (a2Deg * Math.PI) / 180;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rOut, a1, a2, false);
+        ctx.arc(cx, cy, rIn, a2, a1, true);
+        ctx.closePath();
+        if (aod) {
+          ctx.strokeStyle = 'rgba(138, 30, 34, 0.55)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        } else if (style === 'outline') {
+          ctx.fillStyle = 'rgba(130, 26, 30, 0.35)';
+          ctx.fill();
+          ctx.strokeStyle = '#9e2428';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#841b20';
+          ctx.fill();
+        }
+      }
+      // Subtle notch end-caps framing the recessed Top Bezel Arc (-142° and -38°)
+      if (!aod) {
+        ctx.strokeStyle = '#b42b30';
+        ctx.lineWidth = 1.6;
+        for (const deg of [-142, -38]) {
+          const a = (deg * Math.PI) / 180;
+          ctx.beginPath();
+          ctx.moveTo(cx + 174 * Math.cos(a), cy + 174 * Math.sin(a));
+          ctx.lineTo(cx + 198 * Math.cos(a), cy + 198 * Math.sin(a));
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function getTopSlotPayload() {
+      switch (state.topSlot) {
+        case 'aag_cal': return { icon: 'cal', title: '3:00 PM', text: 'DESIGN REVIEW' };
+        case 'aag_wx':  return { icon: 'wx',  title: '68°',     text: 'MOSTLY SUNNY' };
+        case 'date':    return { icon: 'none', title: '',       text: 'FRI DEC 18' };
+        default:        return null;
+      }
+    }
+
+    // Draw curved text centered along top arc (-90° = 12 o'clock) at standard Wear OS reading size (17–18px on 408px)
+    function drawTopBezelArcSlot(ctx, rText, aod) {
+      const payload = getTopSlotPayload();
+      if (!payload) return; // EMPTY hides completely
+
+      const cx = 204, cy = 204;
+      const fullStr = payload.title ? `${payload.title} · ${payload.text}` : payload.text;
+      const fontSize = payload.title ? 16.5 : 18;
+
+      ctx.save();
+      ctx.font = `700 ${fontSize}px ui-monospace, "SF Mono", Menlo, monospace`;
+      ctx.fillStyle = aod ? '#867f74' : '#ede0c8';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Measure total angular span along rText
+      const charWidths = [...fullStr].map(c => ctx.measureText(c).width + 0.6);
+      const iconW = (!aod && payload.icon !== 'none') ? 22 : 0;
+      const totalPx = iconW + charWidths.reduce((a, b) => a + b, 0);
+      const totalRad = totalPx / rText;
+      let curA = -Math.PI / 2 - totalRad / 2;
+
+      // Subtle recessed hairline arc bracket in Active mode
+      if (!aod) {
+        const padRad = 0.06;
+        ctx.strokeStyle = 'rgba(175, 148, 118, 0.36)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rText - 12, -Math.PI / 2 - totalRad / 2 - padRad, -Math.PI / 2 + totalRad / 2 + padRad);
+        ctx.stroke();
+      }
+
+      // Draw monochrome HUD-tinted contextual icon (hidden in AOD)
+      if (!aod && payload.icon !== 'none') {
+        const ia = curA + (iconW * 0.42) / rText;
+        ctx.save();
+        ctx.translate(cx + rText * Math.cos(ia), cy + rText * Math.sin(ia));
+        ctx.rotate(ia + Math.PI / 2);
+        ctx.strokeStyle = '#f0802a';
+        ctx.fillStyle = '#f0802a';
+        ctx.lineWidth = 1.6;
+        if (payload.icon === 'cal') {
+          ctx.strokeRect(-6, -5.5, 12, 10.5);
+          ctx.beginPath();
+          ctx.moveTo(-6, -2); ctx.lineTo(6, -2);
+          ctx.moveTo(-2.8, -7.5); ctx.lineTo(-2.8, -4.5);
+          ctx.moveTo(2.8, -7.5); ctx.lineTo(2.8, -4.5);
+          ctx.stroke();
+        } else if (payload.icon === 'wx') {
+          ctx.beginPath();
+          ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let k = 0; k < 8; k++) {
+            const ra = (k * Math.PI) / 4;
+            ctx.beginPath();
+            ctx.moveTo(6 * Math.cos(ra), 6 * Math.sin(ra));
+            ctx.lineTo(8 * Math.cos(ra), 8 * Math.sin(ra));
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+        curA += iconW / rText;
+      }
+
+      // Draw curved characters
+      for (let i = 0; i < fullStr.length; i++) {
+        const cw = charWidths[i];
+        const ca = curA + (cw / 2) / rText;
+        ctx.save();
+        ctx.translate(cx + rText * Math.cos(ca), cy + rText * Math.sin(ca));
+        ctx.rotate(ca + Math.PI / 2);
+        ctx.fillText(fullStr[i], 0, 0);
+        ctx.restore();
+        curA += cw / rText;
+      }
+      ctx.restore();
+    }
+
+    // Draw the live orbital wedges + actors (parameterized by center, radii, and visual mode)
+    function drawOrbitalScene(ctx, geom, cyc, aod, styleMode) {
+      const { cx, cy, Rp, Ro, y4, ds, tanPt, tanOuter, leftOuter, dirTan, aSafeTop } = geom;
+
+      ctx.save();
+
+      // 1. Hairline tactical range arc & subtle drafting spokes
+      ctx.strokeStyle = aod ? 'rgba(65, 78, 94, 0.35)' : (styleMode === 'crt' ? 'rgba(76, 130, 165, 0.32)' : 'rgba(92, 108, 128, 0.38)');
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, Ro, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (!aod) {
+        // Subtle inner range ring & faint radial drafting ticks
+        ctx.strokeStyle = styleMode === 'crt' ? 'rgba(76, 140, 175, 0.16)' : 'rgba(92, 108, 128, 0.18)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, (Rp + Ro) * 0.52, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+
+        // Subtle horizontal drafting rail hints
+        ctx.beginPath();
+        ctx.moveTo(cx - Ro, cy); ctx.lineTo(cx - Rp - 4, cy);
+        ctx.moveTo(cx + Rp + 4, cy); ctx.lineTo(cx + Ro, cy);
+        ctx.stroke();
+      }
+
+      // 2. Wedges (Occluded Approach / Circumnavigation) OR Clearance Lock Beam
+      if (cyc.phase !== 'Clearance Lock') {
+        // --- EMERALD SAFE SECTOR (bounded clockwise by Tangent Sightline, ccw by aSafeTop) ---
+        ctx.beginPath();
+        ctx.moveTo(tanPt.x, tanPt.y);
+        ctx.lineTo(tanOuter.x, tanOuter.y);
+        // Counter-clockwise in screen coords = anticlockwise: true (decreasing angle from tanOuter.angle to aSafeTop)
+        ctx.arc(cx, cy, Ro, tanOuter.angle, aSafeTop, true);
+        ctx.lineTo(cx + Rp * Math.cos(aSafeTop), cy + Rp * Math.sin(aSafeTop));
+        ctx.arc(cx, cy, Rp, aSafeTop, tanPt.a, false);
+        ctx.closePath();
+
+        if (aod) {
+          ctx.strokeStyle = 'rgba(48, 186, 74, 0.65)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        } else if (styleMode === 'crt') {
+          const gGrad = ctx.createRadialGradient(cx, cy, Rp, cx, cy, Ro);
+          gGrad.addColorStop(0, 'rgba(48, 186, 74, 0.06)');
+          gGrad.addColorStop(1, 'rgba(48, 186, 74, 0.24)');
+          ctx.fillStyle = gGrad;
+          ctx.fill();
+          ctx.strokeStyle = '#38dc58';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = 'rgba(48, 186, 74, 0.44)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(72, 220, 100, 0.8)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        // --- RED FIRING WEDGE (emerges at :05, anchored at Death Star) ---
+        if (cyc.phase === 'Circumnavigation') {
+          ctx.beginPath();
+          ctx.moveTo(ds.x, ds.y);
+          ctx.lineTo(leftOuter.x, leftOuter.y);
+          ctx.arc(cx, cy, Ro, leftOuter.angle, tanOuter.angle, true);
+          ctx.lineTo(ds.x, ds.y);
+          ctx.closePath();
+
+          if (aod) {
+            ctx.strokeStyle = 'rgba(232, 59, 48, 0.7)';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          } else if (styleMode === 'crt') {
+            const rGrad = ctx.createRadialGradient(ds.x, ds.y, 4, ds.x, ds.y, Ro);
+            rGrad.addColorStop(0, 'rgba(255, 65, 42, 0.34)');
+            rGrad.addColorStop(1, 'rgba(232, 59, 48, 0.08)');
+            ctx.fillStyle = rGrad;
+            ctx.fill();
+            ctx.strokeStyle = '#ff4433';
+            ctx.lineWidth = 1.7;
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = 'rgba(226, 46, 36, 0.56)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 92, 76, 0.85)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+        }
+
+        // Crisp live Tangent Sightline highlight
+        ctx.beginPath();
+        ctx.moveTo(ds.x, ds.y);
+        ctx.lineTo(tanOuter.x, tanOuter.y);
+        ctx.strokeStyle = aod ? 'rgba(255, 190, 120, 0.55)' : 'rgba(255, 224, 180, 0.85)';
+        ctx.lineWidth = aod ? 1.1 : 1.5;
+        ctx.stroke();
+      } else {
+        // --- PHASE 5: CLEARANCE LOCK (:59) — Both wedges collapse to focused firing beam onto Yavin 4 ---
+        const pulse = aod ? 0.65 : (cyc.s % 2 === 0 ? 1.0 : 0.55);
+
+        // Outer beam halo (Active only)
+        if (!aod) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(255, 72, 34, ${0.38 * pulse})`;
+          ctx.lineWidth = 9;
+          ctx.beginPath();
+          ctx.moveTo(ds.x, ds.y);
+          ctx.lineTo(y4.x, y4.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+        // Core firing beam
+        ctx.strokeStyle = aod ? 'rgba(232, 72, 42, 0.85)' : `rgba(255, 122, 48, ${0.75 + 0.25 * pulse})`;
+        ctx.lineWidth = aod ? 1.8 : 2.6;
+        ctx.beginPath();
+        ctx.moveTo(ds.x, ds.y);
+        ctx.lineTo(y4.x, y4.y);
+        ctx.stroke();
+
+        // Target-lock diamond/reticle around Yavin 4
+        const lockR = 19 + (aod ? 0 : (cyc.s % 2 === 0 ? 2 : 0));
+        ctx.strokeStyle = aod ? 'rgba(232, 72, 42, 0.8)' : `rgba(255, 76, 44, ${pulse})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(y4.x, y4.y, lockR, 0, Math.PI * 2);
+        ctx.stroke();
+        // 4 lock ticks
+        for (let k = 0; k < 4; k++) {
+          const ka = (k * Math.PI) / 2;
+          ctx.beginPath();
+          ctx.moveTo(y4.x + (lockR - 3) * Math.cos(ka), y4.y + (lockR - 3) * Math.sin(ka));
+          ctx.lineTo(y4.x + (lockR + 5) * Math.cos(ka), y4.y + (lockR + 5) * Math.sin(ka));
+          ctx.stroke();
+        }
+      }
+
+      // 3. YAVIN PRIME (Center deep-crimson disc + 4 crisp inward black T-notches)
+      ctx.beginPath();
+      ctx.arc(cx, cy, Rp, 0, Math.PI * 2);
+      if (aod) {
+        ctx.fillStyle = '#000000';
+        ctx.fill();
+        ctx.strokeStyle = '#8b2420';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = styleMode === 'crt' ? '#4e1210' : '#681713';
+        ctx.fill();
+        ctx.strokeStyle = styleMode === 'crt' ? '#c9342c' : '#9c251f';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      // 4 inward T-notches at 12, 3, 6, 9 o'clock
+      ctx.strokeStyle = aod ? '#681a16' : '#08090c';
+      ctx.lineWidth = 2.4;
+      for (let k = 0; k < 4; k++) {
+        const na = (k * Math.PI) / 2;
+        const cos = Math.cos(na), sin = Math.sin(na);
+        const px = -sin, py = cos;
+        const rInner = Rp - 9;
+        ctx.beginPath();
+        ctx.moveTo(cx + Rp * cos, cy + Rp * sin);
+        ctx.lineTo(cx + rInner * cos, cy + rInner * sin);
+        ctx.moveTo(cx + rInner * cos - px * 5, cy + rInner * sin - py * 5);
+        ctx.lineTo(cx + rInner * cos + px * 5, cy + rInner * sin + py * 5);
+        ctx.stroke();
+      }
+
+      // 4. YAVIN 4 (Stationary cobalt-blue ring emblem with dark core + outer C-bracket)
+      const rY4Icon = Math.max(11, Ro * 0.088);
+      if (aod) {
+        ctx.beginPath();
+        ctx.arc(y4.x, y4.y, rY4Icon, 0, Math.PI * 2);
+        ctx.strokeStyle = '#3b8be0';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else {
+        // Cobalt annulus
+        ctx.beginPath();
+        ctx.arc(y4.x, y4.y, rY4Icon, 0, Math.PI * 2);
+        ctx.fillStyle = '#2f8ae6';
+        ctx.fill();
+        // Dark core
+        ctx.beginPath();
+        ctx.arc(y4.x, y4.y, rY4Icon * 0.44, 0, Math.PI * 2);
+        ctx.fillStyle = '#07090d';
+        ctx.fill();
+        // Outer ~220° C-bracket
+        ctx.beginPath();
+        ctx.arc(y4.x, y4.y, rY4Icon + 2.5, -Math.PI * 0.35, Math.PI * 0.88);
+        ctx.strokeStyle = '#8ac4ff';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+
+      // 5. DEATH STAR (Orbiting amber-orange disc with directional black chevron)
+      const rDsIcon = Math.max(8, Ro * 0.056);
+      ctx.save();
+      ctx.translate(ds.x, ds.y);
+      ctx.rotate(dirTan);
+      ctx.beginPath();
+      ctx.arc(0, 0, rDsIcon, 0, Math.PI * 2);
+      if (aod) {
+        ctx.fillStyle = '#000000';
+        ctx.fill();
+        ctx.strokeStyle = '#e6782a';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#f0802a';
+        ctx.fill();
+        ctx.strokeStyle = '#120c08';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        // Directional chevron pointing along firing tangent
+        ctx.beginPath();
+        ctx.moveTo(rDsIcon * 0.55, 0);
+        ctx.lineTo(-rDsIcon * 0.35, -rDsIcon * 0.46);
+        ctx.lineTo(-rDsIcon * 0.12, 0);
+        ctx.lineTo(-rDsIcon * 0.35, rDsIcon * 0.46);
+        ctx.closePath();
+        ctx.fillStyle = '#101216';
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // Small monochrome HUD icons for Battery & Steps (standard Wear OS ~16px icon scale)
+    function drawMiniIcon(ctx, type, x, y, color, scale = 1.3) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1.25;
+      if (type === 'bat') {
+        ctx.strokeRect(-5.5, -3.5, 9.5, 7);
+        ctx.fillRect(4.5, -1.8, 1.8, 3.6);
+        ctx.fillRect(-3.8, -1.8, 5.5, 3.6);
+      } else if (type === 'steps') {
+        ctx.beginPath();
+        ctx.arc(-2.5, -1.5, 2.2, 0, Math.PI * 2);
+        ctx.arc(2.5, 1.5, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // VARIANT A — Classic Rebel Table (Centered Yavin Prime, Standard-Size Complications)
+    // =========================================================================
+    function renderVariantA(ctx, cyc) {
+      const aod = state.aod;
+      const geom = computeOrbitalGeometry(204, 204, 48, 158, cyc);
+
+      drawCrenellatedBorder(ctx, aod, 'solid');
+      drawOrbitalScene(ctx, geom, cyc, aod, 'solid');
+      drawTopBezelArcSlot(ctx, 181, aod);
+
+      // Primary Clock (warm white/pale amber, large & crisp in upper hemisphere)
+      drawSlantedDigits(ctx, cyc.clockStr, 204, 91, 42, aod ? '#9a9488' : '#f5ebd8', {
+        weight: aod ? 0.11 : 0.14,
+        glow: 'rgba(245, 235, 216, 0.25)',
+        glowBlur: 6
+      });
+
+      // Countdown Readout (Overbridge red-orange 00:MM:SS -> 00:MM in AOD)
+      const cdStr = aod ? cyc.countdownAod : cyc.countdownActive;
+      drawSlantedDigits(ctx, cdStr, 204, 130, 17, aod ? '#9e3422' : '#ff3f20', {
+        weight: 0.135,
+        glow: 'rgba(255, 59, 31, 0.55)',
+        glowBlur: 7
+      });
+
+      // Two Upper Flank Bays (~9:30-10:15 left, ~1:45-2:30 right) at standard Wear OS reading size (19px values)
+      if (!state.flanksEmpty) {
+        drawFlankBayA(ctx, 84, 151, 'left', 'bat', `${state.batteryPct}%`, state.batteryPct / 100, aod);
+        drawFlankBayA(ctx, 324, 151, 'right', 'steps', `${(state.steps / 1000).toFixed(1)}K`, state.steps / state.stepsGoal, aod);
+      }
+    }
+
+    function drawFlankBayA(ctx, x, y, side, icon, valStr, pct, aod) {
+      ctx.save();
+      if (!aod) {
+        // Diegetic hairline tactical bracket (72x50px generous tap & reading zone)
+        ctx.strokeStyle = 'rgba(180, 145, 110, 0.45)';
+        ctx.lineWidth = 1.3;
+        const w = 72, h = 50;
+        const bx = x - w / 2, by = y - h / 2;
+        ctx.beginPath();
+        if (side === 'left') {
+          ctx.moveTo(bx + 12, by); ctx.lineTo(bx, by); ctx.lineTo(bx, by + h); ctx.lineTo(bx + 12, by + h);
+        } else {
+          ctx.moveTo(bx + w - 12, by); ctx.lineTo(bx + w, by); ctx.lineTo(bx + w, by + h); ctx.lineTo(bx + w - 12, by + h);
+        }
+        ctx.stroke();
+
+        // Thin horizontal tactical progress bar
+        const barW = 54;
+        ctx.fillStyle = 'rgba(120, 130, 145, 0.25)';
+        ctx.fillRect(x - barW / 2, y + 17, barW, 4);
+        ctx.fillStyle = side === 'left' ? '#f0802a' : '#30ba4a';
+        ctx.fillRect(x - barW / 2, y + 17, barW * Math.min(1, pct), 4);
+
+        drawMiniIcon(ctx, icon, x, y - 14, '#d89b5e', 1.35);
+      }
+
+      // Standard Wear OS readable complication primary value (~19px on 408px canvas)
+      ctx.font = '700 19px ui-monospace, "SF Mono", Menlo, monospace';
+      ctx.fillStyle = aod ? '#847d72' : '#efe2cc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(valStr, x, aod ? y : y + 4);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // VARIANT B — Overbridge Tactical Split (Shifted Orbital Dome + Hero Deck)
+    // =========================================================================
+    function renderVariantB(ctx, cyc) {
+      const aod = state.aod;
+      // Shift orbital center downward so the upper half is a commanding clock & telemetry deck
+      const geom = computeOrbitalGeometry(204, 248, 38, 122, cyc);
+
+      drawCrenellatedBorder(ctx, aod, 'solid');
+      drawTopBezelArcSlot(ctx, 182, aod);
+
+      // Horizontal tactical horizon rail separating Command Deck from Orbital Dome
+      if (!aod) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 42, 46, 0.65)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(34, 166); ctx.lineTo(136, 166);
+        ctx.moveTo(272, 166); ctx.lineTo(374, 166);
+        ctx.stroke();
+        // Small tactical notch framing center countdown pill
+        ctx.strokeStyle = 'rgba(255, 68, 36, 0.5)';
+        ctx.strokeRect(140, 154, 128, 24);
+        ctx.restore();
+      }
+
+      // Draw orbital dome in lower hemisphere (clipped cleanly below the y=166 horizon rail)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 166, 408, 242);
+      ctx.clip();
+      drawOrbitalScene(ctx, geom, cyc, aod, 'solid');
+      ctx.restore();
+
+      // Hero Primary Clock (huge 54px slanted digits!)
+      drawSlantedDigits(ctx, cyc.clockStr, 204, 96, 52, aod ? '#9e978b' : '#fff5e4', {
+        weight: aod ? 0.105 : 0.14,
+        glow: 'rgba(255, 240, 210, 0.28)',
+        glowBlur: 7
+      });
+
+      // Framed Countdown Readout anchored right on the horizon rail
+      const cdStr = aod ? cyc.countdownAod : cyc.countdownActive;
+      drawSlantedDigits(ctx, cdStr, 204, 166, 16, aod ? '#a03622' : '#ff4222', {
+        weight: 0.14,
+        glow: 'rgba(255, 66, 34, 0.6)',
+        glowBlur: 6
+      });
+
+      // Flank bays sitting directly on top of the horizon rail (left & right of countdown)
+      if (!state.flanksEmpty) {
+        drawFlankBayB(ctx, 84, 146, 'bat', `${state.batteryPct}%`, state.batteryPct / 100, '#f0802a', aod);
+        drawFlankBayB(ctx, 324, 146, 'steps', `${(state.steps / 1000).toFixed(1)}K`, state.steps / state.stepsGoal, '#30ba4a', aod);
+      }
+    }
+
+    function drawFlankBayB(ctx, x, y, icon, valStr, pct, accent, aod) {
+      ctx.save();
+      if (!aod) {
+        drawMiniIcon(ctx, icon, x - 20, y - 3, accent);
+        // Segmented 5-pip Star Wars tactical bar underneath
+        const segs = 5;
+        const filled = Math.round(pct * segs);
+        for (let i = 0; i < segs; i++) {
+          ctx.fillStyle = i < filled ? accent : 'rgba(110, 122, 138, 0.25)';
+          ctx.fillRect(x - 26 + i * 11, y + 8, 8, 3.5);
+        }
+      }
+      ctx.font = '700 12px ui-monospace, "SF Mono", Menlo, monospace';
+      ctx.fillStyle = aod ? '#787268' : '#e6d8c0';
+      ctx.textAlign = aod ? 'center' : 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(valStr, aod ? x : x - 8, aod ? y : y - 3);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // VARIANT C — Luminous CRT Hybrid (Cyan + Grid, Outlined Wedges, Rim Gauges)
+    // =========================================================================
+    function renderVariantC(ctx, cyc) {
+      const aod = state.aod;
+      const geom = computeOrbitalGeometry(204, 204, 49, 158, cyc);
+
+      // Subtle Display 2 Overbridge cyan '+' deep-space grid in upper hemisphere (Active only)
+      if (!aod) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(76, 200, 255, 0.24)';
+        ctx.lineWidth = 1;
+        const gridY = [66, 102, 138];
+        const gridX = [104, 154, 254, 304];
+        for (const gy of gridY) {
+          for (const gx of gridX) {
+            if (Math.hypot(gx - 204, gy - 204) < 152) {
+              ctx.beginPath();
+              ctx.moveTo(gx - 3, gy); ctx.lineTo(gx + 3, gy);
+              ctx.moveTo(gx, gy - 3); ctx.lineTo(gx, gy + 3);
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      drawCrenellatedBorder(ctx, aod, 'outline');
+      drawOrbitalScene(ctx, geom, cyc, aod, 'crt');
+      drawTopBezelArcSlot(ctx, 182, aod);
+
+      // Crisp Primary Clock in warm amber-white
+      drawSlantedDigits(ctx, cyc.clockStr, 204, 92, 44, aod ? '#969084' : '#ffecd2', {
+        weight: aod ? 0.11 : 0.135,
+        glow: 'rgba(255, 200, 120, 0.3)',
+        glowBlur: 8
+      });
+
+      // Glowing Display 2 red-orange Countdown Readout right below
+      const cdStr = aod ? cyc.countdownAod : cyc.countdownActive;
+      drawSlantedDigits(ctx, cdStr, 204, 130, 17, aod ? '#9a3220' : '#ff3b1f', {
+        weight: 0.13,
+        glow: 'rgba(255, 59, 31, 0.7)',
+        glowBlur: 9
+      });
+
+      // Curved Bezel-Hugging Rim-Arc Flank Gauges (~9:15-10:15 left, ~1:45-2:45 right)
+      if (!state.flanksEmpty) {
+        drawRimArcFlankC(ctx, 'left',  `${state.batteryPct}%`, state.batteryPct / 100, '#f0802a', 'bat', aod);
+        drawRimArcFlankC(ctx, 'right', `${(state.steps / 1000).toFixed(1)}K`, state.steps / state.stepsGoal, '#4cc8ff', 'steps', aod);
+      }
+    }
+
+    function drawRimArcFlankC(ctx, side, valStr, pct, accent, icon, aod) {
+      const cx = 204, cy = 204, rArc = 166;
+      const startDeg = side === 'left' ? 186 : -6;
+      const endDeg   = side === 'left' ? 218 : -38;
+      const a1 = (startDeg * Math.PI) / 180;
+      const a2 = (endDeg * Math.PI) / 180;
+      const ccw = side === 'right';
+
+      ctx.save();
+      if (!aod) {
+        // Track arc
+        ctx.strokeStyle = 'rgba(90, 110, 130, 0.3)';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'butt';
+        ctx.beginPath();
+        ctx.arc(cx, cy, rArc, a1, a2, ccw);
+        ctx.stroke();
+
+        // Active fill arc
+        const aFill = a1 + (a2 - a1) * Math.min(1, pct);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rArc, a1, aFill, ccw);
+        ctx.stroke();
+      }
+
+      // Label tucked neatly just inside the rim arc
+      const midA = (a1 + a2) / 2;
+      const rLbl = 136;
+      const lx = cx + rLbl * Math.cos(midA);
+      const ly = cy + rLbl * Math.sin(midA);
+
+      if (!aod) {
+        drawMiniIcon(ctx, icon, lx, ly - 11, accent);
+      }
+      ctx.font = '700 12px ui-monospace, "SF Mono", Menlo, monospace';
+      ctx.fillStyle = aod ? '#787268' : '#d8e4f0';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(valStr, lx, aod ? ly : ly + 3);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // LIVE PIXEL ON-PIXEL-RATIO (OPR %) CALCULATOR OVER THE 408px CIRCULAR DISC
+    // =========================================================================
+    function computeOpr(ctx) {
+      const img = ctx.getImageData(0, 0, 408, 408).data;
+      let circlePixels = 0;
+      let litWeight = 0;
+      const cx = 204, cy = 204, r2 = 204 * 204;
+      // Step by 2px for instant 60fps performance
+      for (let y = 0; y < 408; y += 2) {
+        const dy2 = (y - cy) * (y - cy);
+        for (let x = 0; x < 408; x += 2) {
+          if ((x - cx) * (x - cx) + dy2 <= r2) {
+            circlePixels++;
+            const idx = (y * 408 + x) * 4;
+            const r = img[idx], g = img[idx + 1], b = img[idx + 2];
+            // Wear OS OPR counts weighted average RGB subpixel emission (0..1)
+            litWeight += (r + g + b) / (3 * 255);
+          }
+        }
+      }
+      return (litWeight / circlePixels) * 100;
+    }
+
+    // =========================================================================
+    // MAIN RENDER & UI SYNC
+    // =========================================================================
+    const canvas = document.getElementById('watchCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    function render() {
+      const cyc = getCycleState();
+
+      // True OLED black background
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, 408, 408);
+
+      // Clip to physical 408px circular watch viewport
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(204, 204, 204, 0, Math.PI * 2);
+      ctx.clip();
+
+      if (state.variant === 'A') renderVariantA(ctx, cyc);
+      else if (state.variant === 'B') renderVariantB(ctx, cyc);
+      else renderVariantC(ctx, cyc);
+
+      ctx.restore();
+
+      // Measure real pixel OPR
+      const opr = computeOpr(ctx);
+      const oprEl = document.getElementById('stOpr');
+      oprEl.textContent = `${opr.toFixed(1)}%`;
+      oprEl.className = 'val ' + (state.aod ? (opr <= 15 ? 'opr-ok' : 'opr-warn') : '');
+
+      // Surface full state
+      const pad2 = n => String(n).padStart(2, '0');
+      document.getElementById('stTime').textContent = `${cyc.clockStr}:${pad2(cyc.s)}`;
+      document.getElementById('stCountdown').textContent = state.aod ? `${cyc.countdownAod} (AOD)` : cyc.countdownActive;
+      document.getElementById('stPhase').textContent = cyc.phase;
+      document.getElementById('scrubReadout').textContent = `${pad2(cyc.m)}m ${pad2(cyc.s)}s`;
+      document.getElementById('timeScrub').value = Math.floor(state.secInHour);
+    }
+
+    function syncUiMeta() {
+      const v = VARIANTS.find(x => x.key === state.variant);
+      document.getElementById('variantHeading').textContent = `Variant ${v.key} — ${v.name}`;
+      document.getElementById('variantDesc').textContent = v.desc;
+      document.getElementById('switcherLabel').textContent = `${v.key} (${v.name})`;
+    }
+
+    // =========================================================================
+    // WIRE CONTROLS & FLOATING SWITCHER
+    // =========================================================================
+    document.getElementById('prevVariant').addEventListener('click', () => cycleVariant(-1));
+    document.getElementById('nextVariant').addEventListener('click', () => cycleVariant(1));
+
+    window.addEventListener('keydown', e => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); cycleVariant(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); cycleVariant(1); }
+    });
+
+    document.getElementById('timeScrub').addEventListener('input', e => {
+      state.secInHour = Number(e.target.value);
+      render();
+    });
+
+    document.querySelectorAll('[data-jump]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.secInHour = Number(btn.dataset.jump);
+        render();
+      });
+    });
+
+    document.getElementById('btnPlay').addEventListener('click', e => {
+      state.playing = !state.playing;
+      e.target.textContent = state.playing ? 'Pause' : 'Play';
+      e.target.classList.toggle('active', state.playing);
+    });
+
+    document.querySelectorAll('[data-speed]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.speed = Number(btn.dataset.speed);
+        document.querySelectorAll('[data-speed]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    document.getElementById('btnAod').addEventListener('click', e => {
+      state.aod = !state.aod;
+      e.target.textContent = state.aod ? 'AOD: ON' : 'AOD: OFF';
+      e.target.classList.toggle('active', state.aod);
+      render();
+    });
+
+    document.getElementById('btn24h').addEventListener('click', e => {
+      state.is24h = !state.is24h;
+      e.target.textContent = state.is24h ? '24h' : '12h';
+      e.target.classList.toggle('active', state.is24h);
+      render();
+    });
+
+    document.getElementById('selTopSlot').addEventListener('change', e => {
+      state.topSlot = e.target.value;
+      render();
+    });
+
+    document.getElementById('btnFlanksPop').addEventListener('click', () => {
+      state.flanksEmpty = false;
+      document.getElementById('btnFlanksPop').classList.add('active');
+      document.getElementById('btnFlanksEmpty').classList.remove('active');
+      render();
+    });
+    document.getElementById('btnFlanksEmpty').addEventListener('click', () => {
+      state.flanksEmpty = true;
+      document.getElementById('btnFlanksEmpty').classList.add('active');
+      document.getElementById('btnFlanksPop').classList.remove('active');
+      render();
+    });
+
+    // Animation loop (10fps smooth scrubber update; ticks real seconds accurately)
+    let lastTs = performance.now();
+    function tick(now) {
+      const dt = (now - lastTs) / 1000;
+      lastTs = now;
+      if (state.playing) {
+        const prevSec = Math.floor(state.secInHour);
+        state.secInHour = (state.secInHour + dt * state.speed) % 3600;
+        if (Math.floor(state.secInHour) !== prevSec) {
+          if (state.secInHour < prevSec) state.hour24 = (state.hour24 + 1) % 24;
+          render();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    initVariantFromUrl();
+    syncUiMeta();
+    render();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

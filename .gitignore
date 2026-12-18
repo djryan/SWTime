@@ -1,0 +1,20 @@
+# Local Gradle / Android Studio build outputs
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.cxx/
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Temporary git worktrees for /implement-spec
+.worktrees/
+
+# Scratch / OS files
+.DS_Store
