@@ -124,3 +124,29 @@ This runs WFF v2 XSD validation against `app/src/main/res/raw/watchface.xml`, bu
    adb logcat -d | grep -iE "watchface|wff|runtime"
    ```
    Long-press the active watch face on the watch → **Customize** → assign Google **At a Glance** to the **Top Bezel Arc** or configure/clear any of the 3 **Telemetry Slots**.
+
+---
+
+## Signed Release APK
+
+`app/build.gradle.kts` reads optional release signing settings from a gitignored `keystore.properties` file at the repo root (or environment variables `SWTIME_KEYSTORE`, `SWTIME_KEYSTORE_PASSWORD`, `SWTIME_KEY_ALIAS`, `SWTIME_KEY_PASSWORD`):
+
+```properties
+storeFile=signing/swtime-release.jks
+storePassword=<password>
+keyAlias=swtime-release
+keyPassword=<password>
+```
+
+Build the signed release APK with:
+
+```bash
+./gradlew assembleRelease
+```
+
+Output lands at `app/build/outputs/apk/release/app-release.apk`. When switching a watch from a debug-signed APK to a release-signed APK, uninstall the debug build first so Android accepts the new signature:
+
+```bash
+adb uninstall com.swtime.deathstar
+adb install app/build/outputs/apk/release/app-release.apk
+```

@@ -2,11 +2,18 @@
 .gradle/
 build/
 app/build/
+dist/
 local.properties
 *.iml
 .idea/
 captures/
 .cxx/
+
+# Release signing secrets (NEVER commit)
+signing/
+keystore.properties
+*.jks
+*.keystore
 
 # Python caches
 __pycache__/
