@@ -1,5 +1,263 @@
 <?xml version="1.0" encoding="utf-8"?>
 <WatchFace width="408" height="408" clipShape="CIRCLE">
     <Metadata key="CLOCK_TYPE" value="DIGITAL" />
-    <Scene backgroundColor="#FF000000" />
+
+    <BitmapFonts>
+        <!-- Primary Clock 42px cap height (36x48 digits, 18x48 colon) — Active -->
+        <BitmapFont name="overbridge_42_active">
+            <Character name="0" resource="bf_clock_active_0" width="36" height="48" />
+            <Character name="1" resource="bf_clock_active_1" width="36" height="48" />
+            <Character name="2" resource="bf_clock_active_2" width="36" height="48" />
+            <Character name="3" resource="bf_clock_active_3" width="36" height="48" />
+            <Character name="4" resource="bf_clock_active_4" width="36" height="48" />
+            <Character name="5" resource="bf_clock_active_5" width="36" height="48" />
+            <Character name="6" resource="bf_clock_active_6" width="36" height="48" />
+            <Character name="7" resource="bf_clock_active_7" width="36" height="48" />
+            <Character name="8" resource="bf_clock_active_8" width="36" height="48" />
+            <Character name="9" resource="bf_clock_active_9" width="36" height="48" />
+            <Character name=":" resource="bf_clock_active_colon" width="18" height="48" />
+        </BitmapFont>
+
+        <!-- Primary Clock 42px cap height (36x48 digits, 18x48 colon) — AOD -->
+        <BitmapFont name="overbridge_42_aod">
+            <Character name="0" resource="bf_clock_aod_0" width="36" height="48" />
+            <Character name="1" resource="bf_clock_aod_1" width="36" height="48" />
+            <Character name="2" resource="bf_clock_aod_2" width="36" height="48" />
+            <Character name="3" resource="bf_clock_aod_3" width="36" height="48" />
+            <Character name="4" resource="bf_clock_aod_4" width="36" height="48" />
+            <Character name="5" resource="bf_clock_aod_5" width="36" height="48" />
+            <Character name="6" resource="bf_clock_aod_6" width="36" height="48" />
+            <Character name="7" resource="bf_clock_aod_7" width="36" height="48" />
+            <Character name="8" resource="bf_clock_aod_8" width="36" height="48" />
+            <Character name="9" resource="bf_clock_aod_9" width="36" height="48" />
+            <Character name=":" resource="bf_clock_aod_colon" width="18" height="48" />
+        </BitmapFont>
+
+        <!-- Countdown Readout 17px cap height (16x22 digits, 8x22 colon) — Active -->
+        <BitmapFont name="overbridge_17_active">
+            <Character name="0" resource="bf_cd_active_0" width="16" height="22" />
+            <Character name="1" resource="bf_cd_active_1" width="16" height="22" />
+            <Character name="2" resource="bf_cd_active_2" width="16" height="22" />
+            <Character name="3" resource="bf_cd_active_3" width="16" height="22" />
+            <Character name="4" resource="bf_cd_active_4" width="16" height="22" />
+            <Character name="5" resource="bf_cd_active_5" width="16" height="22" />
+            <Character name="6" resource="bf_cd_active_6" width="16" height="22" />
+            <Character name="7" resource="bf_cd_active_7" width="16" height="22" />
+            <Character name="8" resource="bf_cd_active_8" width="16" height="22" />
+            <Character name="9" resource="bf_cd_active_9" width="16" height="22" />
+            <Character name=":" resource="bf_cd_active_colon" width="8" height="22" />
+        </BitmapFont>
+
+        <!-- Countdown Readout 17px cap height (16x22 digits, 8x22 colon) — AOD -->
+        <BitmapFont name="overbridge_17_aod">
+            <Character name="0" resource="bf_cd_aod_0" width="16" height="22" />
+            <Character name="1" resource="bf_cd_aod_1" width="16" height="22" />
+            <Character name="2" resource="bf_cd_aod_2" width="16" height="22" />
+            <Character name="3" resource="bf_cd_aod_3" width="16" height="22" />
+            <Character name="4" resource="bf_cd_aod_4" width="16" height="22" />
+            <Character name="5" resource="bf_cd_aod_5" width="16" height="22" />
+            <Character name="6" resource="bf_cd_aod_6" width="16" height="22" />
+            <Character name="7" resource="bf_cd_aod_7" width="16" height="22" />
+            <Character name="8" resource="bf_cd_aod_8" width="16" height="22" />
+            <Character name="9" resource="bf_cd_aod_9" width="16" height="22" />
+            <Character name=":" resource="bf_cd_aod_colon" width="8" height="22" />
+        </BitmapFont>
+    </BitmapFonts>
+
+    <Scene backgroundColor="#FF000000">
+        <!-- Layer 1: Static Outer Dial Chrome -->
+        <Group name="layer_1_dial_chrome" x="0" y="0" width="408" height="408">
+            <PartImage name="dial_chrome_active" x="0" y="0" width="408" height="408">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <Image resource="dial_chrome_active" />
+            </PartImage>
+            <PartImage name="dial_chrome_aod" x="0" y="0" width="408" height="408" alpha="0">
+                <Variant mode="AMBIENT" target="alpha" value="255" />
+                <Image resource="dial_chrome_aod" />
+            </PartImage>
+        </Group>
+
+        <!-- Layer 2: Emerald Safe Sector ([MINUTE] <= 58) -->
+        <Group name="layer_2_safe_sector" x="0" y="0" width="408" height="408">
+            <Transform target="alpha" value="[MINUTE] &lt;= 58 ? 255 : 0" />
+
+            <!-- Active Safe Sector: rotating MASK clipping static full emerald SOURCE -->
+            <Group name="safe_sector_active_group" x="46" y="46" width="316" height="316">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <PartImage name="safe_sector_mask" x="0" y="0" width="316" height="316" pivotX="0.5" pivotY="0.5" renderMode="MASK">
+                    <Transform target="angle" value="[MINUTE] &lt; 5 ? (20 - [MINUTE] * 4) : ([MINUTE] == 59 ? -59.54 : -([MINUTE] - 5) * 1.0007)" />
+                    <Image resource="safe_sector_mask" />
+                </PartImage>
+                <PartImage name="safe_sector_source" x="0" y="0" width="316" height="316" renderMode="SOURCE">
+                    <Image resource="safe_sector_active" />
+                </PartImage>
+            </Group>
+
+            <!-- AOD Safe Sector: zero-bitmap dynamic outer Arc + static -2 deg top Line -->
+            <Group name="safe_sector_aod_group" x="0" y="0" width="408" height="408" alpha="0">
+                <Variant mode="AMBIENT" target="alpha" value="255" />
+                <PartDraw name="safe_sector_aod_draw" x="0" y="0" width="408" height="408">
+                    <Arc centerX="204" centerY="204" width="316" height="316" startAngle="88" endAngle="164.45" direction="CLOCKWISE">
+                        <Transform target="endAngle" value="164.45 + ([MINUTE] &lt; 5 ? (20 - [MINUTE] * 4) : -([MINUTE] - 5) * 1.0007)" />
+                        <Stroke color="#A630BA4A" thickness="1.4" />
+                    </Arc>
+                    <Line startX="251.97" startY="202.32" endX="361.90" endY="198.49">
+                        <Stroke color="#A630BA4A" thickness="1.4" />
+                    </Line>
+                </PartDraw>
+            </Group>
+        </Group>
+
+        <!-- Layer 3: Red Firing Wedge (Circumnavigation: 5 <= [MINUTE] <= 58) -->
+        <Group name="layer_3_firing_wedge" x="46" y="46" width="316" height="316" pivotX="0.5" pivotY="0.5">
+            <Transform target="alpha" value="[MINUTE] &gt;= 5 &amp;&amp; [MINUTE] &lt;= 58 ? 255 : 0" />
+            <Transform target="angle" value="[MINUTE] &lt; 5 ? (20 - [MINUTE] * 4) : ([MINUTE] == 59 ? -59.54 : -([MINUTE] - 5) * 1.0007)" />
+            <PartImage name="firing_wedge_active" x="0" y="0" width="316" height="316">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <Image resource="firing_wedge_active" />
+            </PartImage>
+            <PartImage name="firing_wedge_aod" x="0" y="0" width="316" height="316" alpha="0">
+                <Variant mode="AMBIENT" target="alpha" value="255" />
+                <Image resource="firing_wedge_aod" />
+            </PartImage>
+        </Group>
+
+        <!-- Layer 4: Occluded Approach Tangent Sightline ([MINUTE] <= 4) -->
+        <Group name="layer_4_tangent_sightline" x="46" y="46" width="316" height="316" pivotX="0.5" pivotY="0.5">
+            <Transform target="alpha" value="[MINUTE] &lt;= 4 ? 255 : 0" />
+            <Transform target="angle" value="[MINUTE] &lt; 5 ? (20 - [MINUTE] * 4) : ([MINUTE] == 59 ? -59.54 : -([MINUTE] - 5) * 1.0007)" />
+            <PartImage name="tangent_line_active" x="0" y="0" width="316" height="316">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <Image resource="tangent_line_active" />
+            </PartImage>
+            <PartImage name="tangent_line_aod" x="0" y="0" width="316" height="316" alpha="0">
+                <Variant mode="AMBIENT" target="alpha" value="255" />
+                <Image resource="tangent_line_aod" />
+            </PartImage>
+        </Group>
+
+        <!-- Layer 5: Clearance Lock Firing Beam & Reticle ([MINUTE] == 59) -->
+        <Group name="layer_5_clearance_lock" x="140" y="210" width="220" height="80">
+            <Transform target="alpha" value="[MINUTE] == 59 ? 255 : 0" />
+            <Group name="clearance_lock_active_group" x="0" y="0" width="220" height="80">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <PartImage name="clearance_beam_active" x="0" y="0" width="220" height="80">
+                    <Transform target="alpha" value="[SECOND] % 2 == 0 ? 255 : 140" />
+                    <Image resource="clearance_beam_active" />
+                </PartImage>
+            </Group>
+            <PartImage name="clearance_beam_aod" x="0" y="0" width="220" height="80" alpha="0">
+                <Variant mode="AMBIENT" target="alpha" value="255" />
+                <Image resource="clearance_beam_aod" />
+            </PartImage>
+        </Group>
+
+        <!-- Layer 6: Celestial Bodies (Yavin Prime, Yavin 4, Orbiting Death Star) -->
+        <Group name="layer_6_celestial_bodies" x="0" y="0" width="408" height="408">
+            <!-- Yavin Prime (104x104 centered at 204, 204) -->
+            <PartImage name="yavin_prime_active" x="152" y="152" width="104" height="104">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <Image resource="yavin_prime_active" />
+            </PartImage>
+            <PartImage name="yavin_prime_aod" x="152" y="152" width="104" height="104" alpha="0">
+                <Variant mode="AMBIENT" target="alpha" value="255" />
+                <Image resource="yavin_prime_aod" />
+            </PartImage>
+
+            <!-- Yavin 4 (44x44 cropped at 299, 224) -->
+            <PartImage name="yavin_4_active" x="299" y="224" width="44" height="44">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <Image resource="yavin_4_active" />
+            </PartImage>
+            <PartImage name="yavin_4_aod" x="299" y="224" width="44" height="44" alpha="0">
+                <Variant mode="AMBIENT" target="alpha" value="255" />
+                <Image resource="yavin_4_aod" />
+            </PartImage>
+
+            <!-- Death Star (24x24 centered at :05 reference (91, 144) inside 316x316 rotating group) -->
+            <Group name="death_star_orbit_group" x="46" y="46" width="316" height="316" pivotX="0.5" pivotY="0.5">
+                <Transform target="angle" value="[MINUTE] &lt; 5 ? (20 - [MINUTE] * 4) : ([MINUTE] == 59 ? -59.54 : -([MINUTE] - 5) * 1.0007)" />
+                <PartImage name="death_star_active" x="79" y="132" width="24" height="24">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="death_star_active" />
+                </PartImage>
+                <PartImage name="death_star_aod" x="79" y="132" width="24" height="24" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="255" />
+                    <Image resource="death_star_aod" />
+                </PartImage>
+            </Group>
+        </Group>
+
+        <!-- Layer 7: Upper-Hemisphere Typography (Primary Clock + Countdown Readout) -->
+        <Group name="layer_7_typography" x="0" y="0" width="408" height="408">
+            <!-- Primary Clock (HH:MM centered at 204, 91; respects system [IS_24_HOUR_MODE], no AM/PM) -->
+            <Group name="primary_clock_group" x="104" y="67" width="200" height="48">
+                <Condition>
+                    <Expressions>
+                        <Expression name="is_24h"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
+                    </Expressions>
+                    <Compare expression="is_24h">
+                        <Group name="primary_clock_24h_group" x="0" y="0" width="200" height="48">
+                            <PartText name="primary_clock_active_24h" x="0" y="0" width="200" height="48">
+                                <Variant mode="AMBIENT" target="alpha" value="0" />
+                                <Text align="CENTER">
+                                    <BitmapFont family="overbridge_42_active" size="48">
+                                        <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" /><Parameter expression="[MINUTE_Z]" /></Template>
+                                    </BitmapFont>
+                                </Text>
+                            </PartText>
+                            <PartText name="primary_clock_aod_24h" x="0" y="0" width="200" height="48" alpha="0">
+                                <Variant mode="AMBIENT" target="alpha" value="255" />
+                                <Text align="CENTER">
+                                    <BitmapFont family="overbridge_42_aod" size="48">
+                                        <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" /><Parameter expression="[MINUTE_Z]" /></Template>
+                                    </BitmapFont>
+                                </Text>
+                            </PartText>
+                        </Group>
+                    </Compare>
+                    <Default>
+                        <Group name="primary_clock_12h_group" x="0" y="0" width="200" height="48">
+                            <PartText name="primary_clock_active_12h" x="0" y="0" width="200" height="48">
+                                <Variant mode="AMBIENT" target="alpha" value="0" />
+                                <Text align="CENTER">
+                                    <BitmapFont family="overbridge_42_active" size="48">
+                                        <Template>%d:%s<Parameter expression="[HOUR_1_12]" /><Parameter expression="[MINUTE_Z]" /></Template>
+                                    </BitmapFont>
+                                </Text>
+                            </PartText>
+                            <PartText name="primary_clock_aod_12h" x="0" y="0" width="200" height="48" alpha="0">
+                                <Variant mode="AMBIENT" target="alpha" value="255" />
+                                <Text align="CENTER">
+                                    <BitmapFont family="overbridge_42_aod" size="48">
+                                        <Template>%d:%s<Parameter expression="[HOUR_1_12]" /><Parameter expression="[MINUTE_Z]" /></Template>
+                                    </BitmapFont>
+                                </Text>
+                            </PartText>
+                        </Group>
+                    </Default>
+                </Condition>
+            </Group>
+
+            <!-- Countdown Readout (centered at 204, 130; 00:MM:SS Active / 00:MM AOD) -->
+            <Group name="countdown_readout_group" x="124" y="119" width="160" height="22">
+                <PartText name="countdown_readout_active" x="0" y="0" width="160" height="22">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                        <BitmapFont family="overbridge_17_active" size="22">
+                            <Template>00:%02d:%02d<Parameter expression="59 - [MINUTE]" /><Parameter expression="59 - [SECOND]" /></Template>
+                        </BitmapFont>
+                    </Text>
+                </PartText>
+                <PartText name="countdown_readout_aod" x="0" y="0" width="160" height="22" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="255" />
+                    <Text align="CENTER">
+                        <BitmapFont family="overbridge_17_aod" size="22">
+                            <Template>00:%02d<Parameter expression="59 - [MINUTE]" /></Template>
+                        </BitmapFont>
+                    </Text>
+                </PartText>
+            </Group>
+        </Group>
+    </Scene>
 </WatchFace>
