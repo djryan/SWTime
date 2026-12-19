@@ -120,6 +120,16 @@
                 <Variant mode="AMBIENT" target="alpha" value="255" />
                 <Image resource="firing_wedge_aod" />
             </PartImage>
+            <!-- v1.1: Final 5-min (:55-:58) hot Tangent Sightline boost (Active only) -->
+            <Group name="tangent_sightline_imminent_active" x="0" y="0" width="316" height="316">
+                <Transform target="alpha" value="[MINUTE] &gt;= 55 &amp;&amp; [MINUTE] &lt;= 58 ? 255 : 0" />
+                <PartDraw name="tangent_sightline_boost_draw" x="0" y="0" width="316" height="316">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Line startX="91.33" startY="143.83" endX="200.35" endY="310.22">
+                        <Stroke color="#FFFFE8B8" thickness="2.4" />
+                    </Line>
+                </PartDraw>
+            </Group>
         </Group>
 
         <!-- Layer 4: Occluded Approach Tangent Sightline ([MINUTE] <= 4) -->
@@ -152,6 +162,68 @@
             </PartImage>
         </Group>
 
+        <!-- Layer 5b (v1.1): Film-Milestone Escalation Cues on Yavin 4 (:45-:54 warning, :55-:58 imminent, :00:00-:00:05 reset flash) -->
+        <Group name="layer_5b_milestone_cues" x="0" y="0" width="408" height="408">
+            <!-- :45-:54 ("15 minutes"): subtle amber-gold outer warning ring around Yavin 4 (321, 246) -->
+            <Group name="milestone_15m_warning" x="300" y="225" width="42" height="42">
+                <Transform target="alpha" value="[MINUTE] &gt;= 45 &amp;&amp; [MINUTE] &lt;= 54 ? 255 : 0" />
+                <PartDraw name="milestone_15m_ring_active" x="0" y="0" width="42" height="42">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Ellipse x="0" y="0" width="42" height="42">
+                        <Stroke color="#C8F0B43C" thickness="1.6" />
+                    </Ellipse>
+                </PartDraw>
+                <PartDraw name="milestone_15m_ring_aod" x="0" y="0" width="42" height="42" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="255" />
+                    <Ellipse x="0" y="0" width="42" height="42">
+                        <Stroke color="#B8D89E34" thickness="1.8" />
+                    </Ellipse>
+                </PartDraw>
+            </Group>
+
+            <!-- :55-:58 ("5 minutes and closing"): sharp amber-red reticle pulsing 1 Hz in Active, static in AOD -->
+            <Group name="milestone_5m_imminent" x="295" y="220" width="52" height="52">
+                <Transform target="alpha" value="[MINUTE] &gt;= 55 &amp;&amp; [MINUTE] &lt;= 58 ? 255 : 0" />
+                <Group name="milestone_5m_active_group" x="0" y="0" width="52" height="52">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <PartDraw name="milestone_5m_reticle_active" x="0" y="0" width="52" height="52">
+                        <Transform target="alpha" value="[SECOND] % 2 == 0 ? 255 : 165" />
+                        <Ellipse x="5" y="5" width="42" height="42">
+                            <Stroke color="#FFFF5A28" thickness="2.0" />
+                        </Ellipse>
+                        <Line startX="26" startY="1" endX="26" endY="7"><Stroke color="#FFFF5A28" thickness="2.0" /></Line>
+                        <Line startX="26" startY="45" endX="26" endY="51"><Stroke color="#FFFF5A28" thickness="2.0" /></Line>
+                        <Line startX="1" startY="26" endX="7" endY="26"><Stroke color="#FFFF5A28" thickness="2.0" /></Line>
+                        <Line startX="45" startY="26" endX="51" endY="26"><Stroke color="#FFFF5A28" thickness="2.0" /></Line>
+                    </PartDraw>
+                </Group>
+                <PartDraw name="milestone_5m_reticle_aod" x="0" y="0" width="52" height="52" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="255" />
+                    <Ellipse x="5" y="5" width="42" height="42">
+                        <Stroke color="#E6FF5A28" thickness="2.2" />
+                    </Ellipse>
+                    <Line startX="26" startY="1" endX="26" endY="7"><Stroke color="#E6FF5A28" thickness="2.0" /></Line>
+                    <Line startX="26" startY="45" endX="26" endY="51"><Stroke color="#E6FF5A28" thickness="2.0" /></Line>
+                    <Line startX="1" startY="26" endX="7" endY="26"><Stroke color="#E6FF5A28" thickness="2.0" /></Line>
+                    <Line startX="45" startY="26" endX="51" endY="26"><Stroke color="#E6FF5A28" thickness="2.0" /></Line>
+                </PartDraw>
+            </Group>
+
+            <!-- :00:00-:00:05 Reset / Payoff Flash on Yavin 4 (Active only, fades smoothly over 5 seconds) -->
+            <Group name="milestone_reset_flash_active" x="291" y="216" width="60" height="60">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <PartDraw name="milestone_reset_flash_draw" x="0" y="0" width="60" height="60">
+                    <Transform target="alpha" value="[MINUTE] == 0 &amp;&amp; [SECOND] &lt;= 5 ? (255 - [SECOND] * 42) : 0" />
+                    <Ellipse x="4" y="4" width="52" height="52">
+                        <Stroke color="#FFFF6B2B" thickness="3.0" />
+                    </Ellipse>
+                    <Ellipse x="12" y="12" width="36" height="36">
+                        <Stroke color="#FFFFE6B8" thickness="2.2" />
+                    </Ellipse>
+                </PartDraw>
+            </Group>
+        </Group>
+
         <!-- Layer 6: Celestial Bodies (Yavin Prime, Yavin 4, Orbiting Death Star) -->
         <Group name="layer_6_celestial_bodies" x="0" y="0" width="408" height="408">
             <!-- Yavin Prime (104x104 centered at 204, 204) -->
@@ -173,6 +245,41 @@
                 <Variant mode="AMBIENT" target="alpha" value="255" />
                 <Image resource="yavin_4_aod" />
             </PartImage>
+
+            <!-- v1.1: Accumulating Orbital Trail Markers (:15, :30, :45; zero-bitmap <PartDraw> dots) -->
+            <Group name="orbital_trail_15" x="133" y="199" width="5" height="5">
+                <Transform target="alpha" value="[MINUTE] &gt;= 15 &amp;&amp; [MINUTE] &lt;= 58 ? 220 : 0" />
+                <PartDraw name="orbital_trail_15_active" x="0" y="0" width="5" height="5">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Ellipse x="0" y="0" width="5" height="5"><Fill color="#FFF09036" /></Ellipse>
+                </PartDraw>
+                <PartDraw name="orbital_trail_15_aod" x="0" y="0" width="5" height="5" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="255" />
+                    <Ellipse x="0" y="0" width="5" height="5"><Fill color="#CCDF8030" /></Ellipse>
+                </PartDraw>
+            </Group>
+            <Group name="orbital_trail_30" x="135" y="217" width="5" height="5">
+                <Transform target="alpha" value="[MINUTE] &gt;= 30 &amp;&amp; [MINUTE] &lt;= 58 ? 220 : 0" />
+                <PartDraw name="orbital_trail_30_active" x="0" y="0" width="5" height="5">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Ellipse x="0" y="0" width="5" height="5"><Fill color="#FFF09036" /></Ellipse>
+                </PartDraw>
+                <PartDraw name="orbital_trail_30_aod" x="0" y="0" width="5" height="5" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="255" />
+                    <Ellipse x="0" y="0" width="5" height="5"><Fill color="#CCDF8030" /></Ellipse>
+                </PartDraw>
+            </Group>
+            <Group name="orbital_trail_45" x="141" y="234" width="5" height="5">
+                <Transform target="alpha" value="[MINUTE] &gt;= 45 &amp;&amp; [MINUTE] &lt;= 58 ? 220 : 0" />
+                <PartDraw name="orbital_trail_45_active" x="0" y="0" width="5" height="5">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Ellipse x="0" y="0" width="5" height="5"><Fill color="#FFF09036" /></Ellipse>
+                </PartDraw>
+                <PartDraw name="orbital_trail_45_aod" x="0" y="0" width="5" height="5" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="255" />
+                    <Ellipse x="0" y="0" width="5" height="5"><Fill color="#CCDF8030" /></Ellipse>
+                </PartDraw>
+            </Group>
 
             <!-- Death Star (24x24 centered at :05 reference (91, 144) inside 316x316 rotating group) -->
             <Group name="death_star_orbit_group" x="46" y="46" width="316" height="316" pivotX="0.5" pivotY="0.5">
@@ -257,6 +364,23 @@
                         </BitmapFont>
                     </Text>
                 </PartText>
+            </Group>
+
+            <!-- v1.1: Final 5-min (:55-:59) crisp Countdown Readout alert underline -->
+            <Group name="countdown_imminent_bar" x="156" y="144" width="96" height="4">
+                <Transform target="alpha" value="[MINUTE] &gt;= 55 ? 255 : 0" />
+                <PartDraw name="countdown_imminent_bar_active" x="0" y="0" width="96" height="4">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Line startX="0" startY="2" endX="96" endY="2">
+                        <Stroke color="#E6FF4524" thickness="1.6" />
+                    </Line>
+                </PartDraw>
+                <PartDraw name="countdown_imminent_bar_aod" x="0" y="0" width="96" height="4" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="255" />
+                    <Line startX="0" startY="2" endX="96" endY="2">
+                        <Stroke color="#B8E84D2C" thickness="1.6" />
+                    </Line>
+                </PartDraw>
             </Group>
         </Group>
 

@@ -520,7 +520,8 @@ class TestOrbitalCycleAndAodLayers(unittest.TestCase):
 
                 # Zero AOD vector safe sector in Active mode
                 self.assertEqual(scene.arcs, [])
-                self.assertEqual(scene.lines, [])
+                safe_lines = [l for l in scene.lines if l.name == "safe_sector_aod_draw"]
+                self.assertEqual(safe_lines, [])
 
                 if phase == "occluded":
                     self.assertIn("safe_sector_active", by_res)
@@ -577,8 +578,9 @@ class TestOrbitalCycleAndAodLayers(unittest.TestCase):
                     self.assertEqual(arc.stroke_color, "#F238E05C")
                     self.assertAlmostEqual(arc.stroke_thickness, 2.4, places=2)
 
-                    self.assertEqual(len(scene.lines), 1)
-                    line = scene.lines[0]
+                    safe_lines = [l for l in scene.lines if l.name == "safe_sector_aod_draw"]
+                    self.assertEqual(len(safe_lines), 1)
+                    line = safe_lines[0]
                     # aSafeTop = -2 deg from Rp=48 to Ro=158 about (204, 204)
                     self.assertAlmostEqual(line.dial_x1, 251.97, places=1)
                     self.assertAlmostEqual(line.dial_y1, 202.32, places=1)
@@ -588,7 +590,8 @@ class TestOrbitalCycleAndAodLayers(unittest.TestCase):
                     self.assertAlmostEqual(line.stroke_thickness, 2.4, places=2)
                 else:
                     self.assertEqual(scene.arcs, [])
-                    self.assertEqual(scene.lines, [])
+                    safe_lines = [l for l in scene.lines if l.name == "safe_sector_aod_draw"]
+                    self.assertEqual(safe_lines, [])
                     self.assertIn("clearance_beam_aod", by_res)
                     self.assertEqual(by_res["clearance_beam_aod"].eff_alpha, 255.0)
 
@@ -799,6 +802,100 @@ class TestTypographyPrimaryClockAndCountdown(unittest.TestCase):
         aod_params = [p.attrib["expression"] for p in aod_pt.findall(".//Parameter")]
         self.assertEqual(active_params, ["round(59 - [MINUTE])", "round(59 - [SECOND])"])
         self.assertEqual(aod_params, ["round(59 - [MINUTE])"])
+
+
+class TestV11MilestonesAndTrailMarkers(unittest.TestCase):
+    """Verify v1.1 film-milestone escalation cues, 5s reset flash, and :15/:30/:45 orbital trail dots."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.root = ET.parse(WATCHFACE_XML).getroot()
+
+    def _group_alpha(self, group_name: str, state: WatchTimeState) -> float:
+        group = self.root.find(f".//Group[@name='{group_name}']")
+        self.assertIsNotNone(group, f"Missing <Group name='{group_name}'>")
+        assert group is not None
+        env = state.to_env()
+        alpha = float(group.attrib.get("alpha", "255"))
+        for child in group:
+            if child.tag == "Transform" and child.attrib.get("target") == "alpha":
+                alpha = float(eval_wff_expr(child.attrib["value"], env))
+            elif child.tag == "Variant" and state.ambient and child.attrib.get("mode") == "AMBIENT" and child.attrib.get("target") == "alpha":
+                alpha = float(child.attrib["value"])
+        return alpha
+
+    def test_accumulating_orbital_trail_markers_15_30_45(self) -> None:
+        cases = (
+            (0, (0, 0, 0)),
+            (14, (0, 0, 0)),
+            (15, (220, 0, 0)),
+            (29, (220, 0, 0)),
+            (30, (220, 220, 0)),
+            (44, (220, 220, 0)),
+            (45, (220, 220, 220)),
+            (58, (220, 220, 220)),
+            (59, (0, 0, 0)),
+        )
+        for minute, expected in cases:
+            for ambient in (False, True):
+                st = WatchTimeState(hour_24=14, minute=minute, second=0, ambient=ambient)
+                actual = tuple(
+                    int(self._group_alpha(name, st))
+                    for name in ("orbital_trail_15", "orbital_trail_30", "orbital_trail_45")
+                )
+                self.assertEqual(actual, expected, f"Trail mismatch at :{minute:02d} ambient={ambient}")
+
+    def test_milestone_warning_imminent_and_countdown_bar_windows(self) -> None:
+        # :44 calm -> :45-:54 warning -> :55-:58 imminent + hot tangent + bar -> :59 clearance + bar
+        for minute, exp_15m, exp_5m, exp_bar in (
+            (44, 0, 0, 0),
+            (45, 255, 0, 0),
+            (54, 255, 0, 0),
+            (55, 0, 255, 255),
+            (58, 0, 255, 255),
+            (59, 0, 0, 255),
+            (0, 0, 0, 0),
+        ):
+            st = WatchTimeState(hour_24=14, minute=minute, second=0, ambient=False)
+            self.assertEqual(int(self._group_alpha("milestone_15m_warning", st)), exp_15m, f":{minute:02d}")
+            self.assertEqual(int(self._group_alpha("milestone_5m_imminent", st)), exp_5m, f":{minute:02d}")
+            self.assertEqual(int(self._group_alpha("countdown_imminent_bar", st)), exp_bar, f":{minute:02d}")
+
+        # Verify 1 Hz pulse on :55-:58 reticle in Active and static in AOD
+        s56_even = evaluate_scene(self.root, WatchTimeState(hour_24=14, minute=56, second=0, ambient=False))
+        s56_odd = evaluate_scene(self.root, WatchTimeState(hour_24=14, minute=56, second=1, ambient=False))
+        even_ret = [l for l in s56_even.lines if l.name == "milestone_5m_reticle_active"]
+        odd_ret = [l for l in s56_odd.lines if l.name == "milestone_5m_reticle_active"]
+        self.assertEqual(len(even_ret), 4)
+        self.assertEqual(even_ret[0].eff_alpha, 255.0)
+        self.assertEqual(odd_ret[0].eff_alpha, 165.0)
+
+        s56_aod = evaluate_scene(self.root, WatchTimeState(hour_24=14, minute=56, second=1, ambient=True))
+        aod_ret = [l for l in s56_aod.lines if l.name == "milestone_5m_reticle_aod"]
+        self.assertEqual(len(aod_ret), 4)
+        self.assertEqual(aod_ret[0].eff_alpha, 255.0)
+        self.assertFalse(aod_ret[0].uses_second)
+
+    def test_top_of_hour_5s_reset_flash_active_only(self) -> None:
+        flash_draw = self.root.find(".//PartDraw[@name='milestone_reset_flash_draw']")
+        self.assertIsNotNone(flash_draw)
+        assert flash_draw is not None
+        alpha_expr = flash_draw.find("Transform[@target='alpha']").attrib["value"]
+
+        # Fades smoothly across :00:00..:00:05 and turns off at :00:06 and :01:00
+        expected_alphas = [255, 213, 171, 129, 87, 45, 0]
+        for sec, exp in enumerate(expected_alphas):
+            val = int(eval_wff_expr(alpha_expr, WatchTimeState(hour_24=14, minute=0, second=sec).to_env()))
+            self.assertEqual(val, exp, f"Flash alpha mismatch at :00:{sec:02d}")
+        self.assertEqual(
+            int(eval_wff_expr(alpha_expr, WatchTimeState(hour_24=14, minute=1, second=0).to_env())),
+            0,
+        )
+        # Hidden completely in AOD
+        self.assertEqual(
+            int(self._group_alpha("milestone_reset_flash_active", WatchTimeState(hour_24=14, minute=0, second=0, ambient=True))),
+            0,
+        )
 
 
 if __name__ == "__main__":
